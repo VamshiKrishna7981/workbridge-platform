@@ -157,6 +157,8 @@ export default function Home() {
   const [candGradYear, setCandGradYear] = useState(2025);
   const [registeredUser, setRegisteredUser] = useState<{ full_name: string; state: string; qualification: string; share_slug: string } | null>(null);
   const [pathSearch, setPathSearch] = useState("");
+  const [webResults, setWebResults] = useState<{ title: string; extract: string; url: string }[]>([]);
+  const [webLoading, setWebLoading] = useState(false);
   const [selectedGoalId, setSelectedGoalId] = useState("ai-engineer");
   const [timeframeMonths, setTimeframeMonths] = useState(12);
   const [education, setEducation] = useState<EduLevel>("bachelors");
@@ -218,6 +220,32 @@ export default function Home() {
   const readinessTotal = Math.min(100, skillScore + eduScore + projScore + interviewScore + timeScore);
   const band = readinessTotal >= 75 ? "Competitive" : readinessTotal >= 50 ? "Developing" : "Early Stage";
 
+    const searchOnlineCareers = async (term: string) => {
+    const q = term.trim();
+    if (!q) return;
+    setWebLoading(true);
+    try {
+      const res = await fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(q + " career")}&limit=3&namespace=0&format=json&origin=*`);
+      const data = await res.json();
+      const titles: string[] = Array.isArray(data?.[1]) ? data[1] : [];
+      const urls: string[] = Array.isArray(data?.[3]) ? data[3] : [];
+      const summaries = await Promise.all(
+        titles.map(async (t, idx) => {
+          try {
+            const sr = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`);
+            const sj = await sr.json();
+            return { title: t, extract: sj.extract || "Explore this global career path.", url: urls[idx] || `https://www.google.com/search?q=${encodeURIComponent(t + " career eligibility India")}` };
+          } catch {
+            return { title: t, extract: "Explore this global career path.", url: urls[idx] || "#" };
+          }
+        })
+      );
+      setWebResults(summaries);
+    } catch {
+      setWebResults([]);
+    }
+    setWebLoading(false);
+  };
   const toggleSkill = (skill: string) => {
     setUserSkills((prev) => (prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]));
   };
@@ -353,7 +381,32 @@ export default function Home() {
               <span className="text-xs font-semibold text-slate-600">Showing {filteredPathways.length} eligible pathways</span>
             </div>
 
-            {catFilter !== "all" && SUB_CATS[catFilter] && (<div className="flex flex-wrap gap-1.5">{[<button key="all" type="button" onClick={() => setSubCatFilter("all")} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>All Sub-Categories</button>, ...SUB_CATS[catFilter].map((sc) => (<button key={sc} type="button" onClick={() => setSubCatFilter(sc)} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === sc ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>{sc}</button>))]}</div>)}            {filteredPathways.length === 0 && (
+            {catFilter !== "all" && SUB_CATS[catFilter] && (<div className="flex flex-wrap gap-1.5">{[<button key="all" type="button" onClick={() => setSubCatFilter("all")} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>All Sub-Categories</button>, ...SUB_CATS[catFilter].map((sc) => (<button key={sc} type="button" onClick={() => setSubCatFilter(sc)} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === sc ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>{sc}</button>))]}</div>)}                        {pathSearch.trim().length >= 3 && (
+              <div className="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-indigo-900">Live Online Career Lookup for &ldquo;{pathSearch}&rdquo;</span>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => searchOnlineCareers(pathSearch)} className="px-3 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg">{webLoading ? "Searching..." : "Fetch Live Web Info"}</button>
+                    <a href={`https://www.google.com/search?q=${encodeURIComponent(pathSearch + " career eligibility India official")}`} target="_blank" rel="noreferrer" className="px-3 py-1.5 text-xs font-semibold bg-white border border-indigo-300 text-indigo-700 rounded-lg">↗ Google Official Results</a>
+                  </div>
+                </div>
+                {webResults.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {webResults.map((w) => (
+                      <div key={w.title} className="bg-white border border-indigo-100 rounded-xl p-3 space-y-2">
+                        <div className="font-bold text-xs text-slate-900">{w.title}</div>
+                        <p className="text-[11px] text-slate-600 line-clamp-3">{w.extract}</p>
+                        <div className="flex items-center justify-between pt-1">
+                          <a href={w.url} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-indigo-600 hover:underline">Read Full Guide →</a>
+                          <button type="button" onClick={() => { const newP: Pathway = { id: "web-" + Date.now(), cat: "A", title: w.title, target: "Global / Online Career Track", avgTimeMonths: 12, minEducation: education, requiredSkills: ["Core Domain Knowledge", "Official Qualifications", "Practical Experience", "Interview / Exam Prep"], obstacles: "Validate official regional eligibility & licensing.", roadmapTemplate: ["Study Official Requirements", "Build Core Foundations", "Gain Practical Proof", "Prepare Assessments", "Apply to Verified Openings"] }; setPathways([newP, ...pathways]); setSelectedGoalId(newP.id); setActiveTab("probability"); notify("Added & opened: " + w.title); }} className="px-2 py-1 text-[11px] font-semibold bg-slate-900 text-white rounded-md">Assess This</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            {filteredPathways.length === 0 && (
               <div className="bg-white border border-dashed border-indigo-300 rounded-2xl p-6 text-center space-y-3">
                 <p className="text-sm text-slate-700 font-semibold">No built-in pathway matched &ldquo;{pathSearch}&rdquo; under your current filters.</p>
                 <div className="flex flex-wrap justify-center gap-2">
@@ -677,6 +730,7 @@ export default function Home() {
     </div>
   );
 }
+
 
 
 
