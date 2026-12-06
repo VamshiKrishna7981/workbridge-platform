@@ -14,7 +14,6 @@ type Pathway = {
   avgTimeMonths: number;
   minEducation: EduLevel;
   subCat?: string;
-  stateScope?: string;
   requiredSkills: string[];
   obstacles: string;
   roadmapTemplate: string[];
@@ -320,18 +319,7 @@ export default function Home() {
                   <option value="bachelors">My Qualification: Bachelor&apos;s Degree</option>
                   <option value="masters">My Qualification: Master&apos;s / PG</option>
                 </select>
-                <select value={stateFilter} onChange={(e) => setStateFilter(e.target.value)} className="px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl">
-                  <option value="all">All States &amp; Global</option>
-                  <option value="Telangana">Telangana</option>
-                  <option value="Andhra Pradesh">Andhra Pradesh</option>
-                  <option value="Karnataka">Karnataka</option>
-                  <option value="Maharashtra">Maharashtra</option>
-                  <option value="Tamil Nadu">Tamil Nadu</option>
-                  <option value="Delhi NCR">Delhi NCR</option>
-                  <option value="All India">All India</option>
-                  <option value="International">International</option>
-                </select>
-                <input value={pathSearch} onChange={(e) => setPathSearch(e.target.value)} type="text" placeholder="Search role, exam, or skill..." className="w-full sm:w-56 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
+                <select value={stateFilter} onChange={(e) => setStateFilter(e.target.value)} className="px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl"><option value="all">All States &amp; Global</option><option value="Telangana">Telangana</option><option value="Andhra Pradesh">Andhra Pradesh</option><option value="Karnataka">Karnataka</option><option value="Maharashtra">Maharashtra</option><option value="Tamil Nadu">Tamil Nadu</option><option value="Delhi NCR">Delhi NCR</option><option value="All India">All India</option><option value="International">International</option></select><input value={pathSearch} onChange={(e) => setPathSearch(e.target.value)} type="text" placeholder="Search role, exam, or skill..." className="w-full sm:w-56 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
                 <button type="button" onClick={() => { const t = pathSearch.trim(); if (!t) { notify("Type a career name in the search box first, then click + Add Custom Path."); return; } const newP: Pathway = { id: "custom-" + Date.now(), cat: catFilter === "all" ? "A" : catFilter, title: t, target: "Custom User Pathway", avgTimeMonths: 6, minEducation: qualFilter === "all" ? "10th" : qualFilter, requiredSkills: ["Core Fundamentals", "Practical Projects", "Interview / Exam Prep"], obstacles: "Custom pathway—validate local eligibility.", roadmapTemplate: ["Research Eligibility", "Learn Core Fundamentals", "Build Practical Proof", "Mock Practice", "Apply to Verified Openings"] }; setPathways([newP, ...pathways]); setSelectedGoalId(newP.id); setPathSearch(""); notify("Added custom pathway: " + t); }} className="px-3 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl whitespace-nowrap">+ Add Custom Path</button>
               </div>
             </div>
@@ -344,17 +332,8 @@ export default function Home() {
               </div>
               <span className="text-xs font-semibold text-slate-600">Showing {filteredPathways.length} eligible pathways</span>
             </div>
-            {catFilter !== "all" && SUB_CATS[catFilter] && (
-              <div className="flex flex-wrap gap-1.5">
-                <button type="button" onClick={() => setSubCatFilter("all")} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>All Sub-Categories</button>
-                {SUB_CATS[catFilter].map((sc) => (
-                  <button key={sc} type="button" onClick={() => setSubCatFilter(sc)} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === sc ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>{sc}</button>
-                ))}
-              </div>
-            )}
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {catFilter !== "all" && SUB_CATS[catFilter] && (<div className="flex flex-wrap gap-1.5">{[<button key="all" type="button" onClick={() => setSubCatFilter("all")} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>All Sub-Categories</button>, ...SUB_CATS[catFilter].map((sc) => (<button key={sc} type="button" onClick={() => setSubCatFilter(sc)} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === sc ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>{sc}</button>))]}</div>)}<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredPathways.map((p) => (
                 <div key={p.id} className={`bg-white border rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4 ${p.id === selectedGoalId ? "border-indigo-600 ring-2 ring-indigo-100" : "border-slate-200"}`}>
                   <div>
