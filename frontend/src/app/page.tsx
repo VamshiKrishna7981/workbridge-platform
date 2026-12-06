@@ -38,6 +38,9 @@ const EDU_LABELS: Record<EduLevel, string> = {
 const INDIA_STATES = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman & Nicobar","Chandigarh","Dadra & Nagar Haveli","Delhi NCR","Jammu & Kashmir","Ladakh","Lakshadweep","Puducherry"];
 const CAT_RESOURCES: Record<string, { name: string; url: string }[]> = { A: [{ name: "National Career Service", url: "https://www.ncs.gov.in/" }, { name: "SWAYAM / NPTEL Free Courses", url: "https://swayam.gov.in/" }], B: [{ name: "UPSC Official", url: "https://upsc.gov.in/" }, { name: "SSC Official", url: "https://ssc.gov.in/" }, { name: "IBPS", url: "https://www.ibps.in/" }], C: [{ name: "NTA Exams", url: "https://www.nta.ac.in/" }, { name: "SWAYAM", url: "https://swayam.gov.in/" }], D: [{ name: "Startup India", url: "https://www.startupindia.gov.in/" }, { name: "Udyam MSME", url: "https://udyamregistration.gov.in/" }], E: [{ name: "Skill India Digital", url: "https://www.skillindiadigital.gov.in/" }, { name: "NAPS Apprenticeships", url: "https://www.apprenticeshipindia.gov.in/" }], F: [{ name: "eMigrate India", url: "https://emigrate.gov.in/" }, { name: "Make it in Germany", url: "https://www.make-it-in-germany.com/" }], G: [{ name: "Skill India Digital", url: "https://www.skillindiadigital.gov.in/" }, { name: "NCS India", url: "https://www.ncs.gov.in/" }] };
 
+const DEGREE_STREAMS = ["All Streams", "B.Tech / B.E. / BCA / MCA (CS & IT)", "B.Tech / B.E. (Mech / Civil / EEE / ECE)", "B.Com / BBA / MBA (Commerce & Mgmt)", "B.Sc / M.Sc / B.Pharm (Science & Health)", "BA / MA (Arts & Humanities)", "LLB / LLM (Law)"];
+const streamMatches = (p: Pathway, stream: string) => { if (stream === "All Streams") return true; const id = p.id; if (["upsc-cse","ssc-cgl","banking-ibps","railways-rrb","defence-cds","police-si","state-govt-psu","teaching-tet","mba-cat","intl-education","tech-startup","online-small-biz","small-business-msme","freelancing-pro","sales-marketing","human-resources","management-pm","media-journalism","ui-ux-design","career-return","career-switch-promo","agritech-rural","uk-canada-aus","germany-career"].includes(id)) return true; if (stream.includes("CS & IT")) return ["software-dev","ai-engineer","data-analytics","cybersecurity","cloud-devops","engineering-gate","singapore-japan"].includes(id); if (stream.includes("Mech / Civil")) return ["core-engineering","engineering-gate","iti-electrician","auto-ev-tech","cnc-fitter-welder","gulf-uae-jobs"].includes(id); if (stream.includes("Commerce")) return ["finance-accounting","private-banking","ca-cfa","data-analytics"].includes(id); if (stream.includes("Science & Health")) return ["pharma-biotech","medical-neet","healthcare-support","data-analytics","ai-engineer"].includes(id); if (stream.includes("Arts")) return ["law-judiciary","hospitality-culinary"].includes(id); if (stream.includes("Law")) return ["law-judiciary"].includes(id); return true; };
+
 const CATEGORIES = [
   { id: "all", label: "All Pathways" },
   { id: "A", label: "A. Private-Sector" },
@@ -137,6 +140,7 @@ export default function Home() {
   const [catFilter, setCatFilter] = useState("all");
   const [qualFilter, setQualFilter] = useState<"all" | EduLevel>("all");
   const [stateFilter, setStateFilter] = useState("all");
+  const [streamFilter, setStreamFilter] = useState("All Streams");
   const [subCatFilter, setSubCatFilter] = useState("all");
   const [showRegister, setShowRegister] = useState(false);
   const [candName, setCandName] = useState("");
@@ -241,7 +245,8 @@ export default function Home() {
       p.title.toLowerCase().includes(qLower) ||
       p.target.toLowerCase().includes(qLower) ||
       p.requiredSkills.some((s) => s.toLowerCase().includes(qLower));
-    return catOk && subOk && stateOk && qualOk && searchOk;
+    const streamOk = streamMatches(p, streamFilter);
+    return catOk && subOk && stateOk && qualOk && streamOk && searchOk;
   });
 
   const completedSteps = activePath.roadmapTemplate.filter((_, idx) => roadmapDone[`${activePath.id}-${idx}`]).length;
@@ -326,7 +331,7 @@ export default function Home() {
                   <option value="bachelors">My Qualification: Bachelor&apos;s Degree</option>
                   <option value="masters">My Qualification: Master&apos;s / PG</option>
                 </select>
-                <select value={stateFilter} onChange={(e) => setStateFilter(e.target.value)} className="px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl"><option value="all">All States &amp; Global (36+ Regions)</option><option value="All India">All India (Central &amp; Private)</option><option value="International">International / Global</option>{INDIA_STATES.map((st) => (<option key={st} value={st}>{st}</option>))}</select><input value={pathSearch} onChange={(e) => setPathSearch(e.target.value)} type="text" placeholder="Search role, exam, or skill..." className="w-full sm:w-56 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
+                <select value={streamFilter} onChange={(e) => setStreamFilter(e.target.value)} className="px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl">{DEGREE_STREAMS.map((st) => (<option key={st} value={st}>{st}</option>))}</select><select value={stateFilter} onChange={(e) => setStateFilter(e.target.value)} className="px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl"><option value="all">All States &amp; Global (36+ Regions)</option><option value="All India">All India (Central &amp; Private)</option><option value="International">International / Global</option>{INDIA_STATES.map((st) => (<option key={st} value={st}>{st}</option>))}</select><input value={pathSearch} onChange={(e) => setPathSearch(e.target.value)} type="text" placeholder="Search role, exam, or skill..." className="w-full sm:w-56 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
                 <button type="button" onClick={() => { const t = pathSearch.trim(); if (!t) { notify("Type a career name in the search box first, then click + Add Custom Path."); return; } const newP: Pathway = { id: "custom-" + Date.now(), cat: catFilter === "all" ? "A" : catFilter, title: t, target: "Custom User Pathway", avgTimeMonths: 6, minEducation: qualFilter === "all" ? "10th" : qualFilter, requiredSkills: ["Core Fundamentals", "Practical Projects", "Interview / Exam Prep"], obstacles: "Custom pathway—validate local eligibility.", roadmapTemplate: ["Research Eligibility", "Learn Core Fundamentals", "Build Practical Proof", "Mock Practice", "Apply to Verified Openings"] }; setPathways([newP, ...pathways]); setSelectedGoalId(newP.id); setPathSearch(""); notify("Added custom pathway: " + t); }} className="px-3 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl whitespace-nowrap">+ Add Custom Path</button>
               </div>
             </div>
@@ -629,6 +634,7 @@ export default function Home() {
             <select value={education} onChange={(e) => setEducation(e.target.value as EduLevel)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
               <option value="10th">Qualification: 10th Pass</option><option value="12th">Qualification: 12th / Intermediate</option><option value="iti_diploma">Qualification: ITI / Polytechnic Diploma</option><option value="bachelors">Qualification: Bachelor&apos;s Degree</option><option value="masters">Qualification: Master&apos;s / PG</option>
             </select>
+            <select value={streamFilter} onChange={(e) => setStreamFilter(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">{DEGREE_STREAMS.map((st) => (<option key={st} value={st}>{st}</option>))}</select>
             <button type="button" onClick={async () => {
               if (!candName.trim() || !candContact.trim()) { notify("Please enter your Name and Phone/Email."); return; }
               try {
@@ -638,7 +644,7 @@ export default function Home() {
               } catch {
                 setRegisteredUser({ full_name: candName, state: candState, qualification: education, share_slug: "local" });
               }
-              setQualFilter(education);
+              setQualFilter(education); setStreamFilter(streamFilter);
               setStateFilter(candState);
               setShowRegister(false);
               notify("Registered! Showing all paths eligible for your qualification & state.");
@@ -652,5 +658,6 @@ export default function Home() {
     </div>
   );
 }
+
 
 
