@@ -13,6 +13,8 @@ type Pathway = {
   target: string;
   avgTimeMonths: number;
   minEducation: EduLevel;
+  subCat?: string;
+  stateScope?: string;
   requiredSkills: string[];
   obstacles: string;
   roadmapTemplate: string[];
@@ -128,6 +130,14 @@ export default function Home() {
   const [pathways, setPathways] = useState<Pathway[]>(INITIAL_PATHWAYS);
   const [catFilter, setCatFilter] = useState("all");
   const [qualFilter, setQualFilter] = useState<"all" | EduLevel>("all");
+  const [stateFilter, setStateFilter] = useState("all");
+  const [subCatFilter, setSubCatFilter] = useState("all");
+  const [showRegister, setShowRegister] = useState(false);
+  const [candName, setCandName] = useState("");
+  const [candContact, setCandContact] = useState("");
+  const [candState, setCandState] = useState("Telangana");
+  const [candGradYear, setCandGradYear] = useState(2025);
+  const [registeredUser, setRegisteredUser] = useState<{ full_name: string; state: string; qualification: string; share_slug: string } | null>(null);
   const [pathSearch, setPathSearch] = useState("");
   const [selectedGoalId, setSelectedGoalId] = useState("ai-engineer");
   const [timeframeMonths, setTimeframeMonths] = useState(12);
@@ -212,16 +222,20 @@ export default function Home() {
     setChatInput("");
   };
 
+  const SUB_CATS: Record<string, string[]> = { A: ["Software & AI", "Data & Cloud", "Core & Pharma", "Finance, Sales & HR"], B: ["Central Govt", "State PSC & Police", "Defence & Teaching"], C: ["Engineering & Medical", "MBA, Law & Finance", "Study Abroad"], D: ["Startups & Online", "Small Biz & Freelance"], E: ["Electrical & EV", "Manufacturing & Health", "Hospitality & Logistics"], F: ["Europe & UK", "Gulf & Asia-Pacific"], G: ["Switch & Returnship", "Agri-Tech & Rural"] };
+  const getSubCat = (p: Pathway) => { if (p.subCat) return p.subCat; const t = p.title.toLowerCase(); if (p.cat === "A") { if (t.includes("software") || t.includes("ai") || t.includes("cyber")) return "Software & AI"; if (t.includes("data") || t.includes("cloud")) return "Data & Cloud"; if (t.includes("core") || t.includes("pharma")) return "Core & Pharma"; return "Finance, Sales & HR"; } if (p.cat === "B") { if (t.includes("state") || t.includes("police")) return "State PSC & Police"; if (t.includes("defence") || t.includes("teaching")) return "Defence & Teaching"; return "Central Govt"; } if (p.cat === "C") { if (t.includes("engineering") || t.includes("medical")) return "Engineering & Medical"; if (t.includes("international")) return "Study Abroad"; return "MBA, Law & Finance"; } if (p.cat === "D") return t.includes("startup") || t.includes("online") ? "Startups & Online" : "Small Biz & Freelance"; if (p.cat === "E") return t.includes("electrician") || t.includes("ev") ? "Electrical & EV" : t.includes("cnc") || t.includes("healthcare") ? "Manufacturing & Health" : "Hospitality & Logistics"; if (p.cat === "F") return t.includes("germany") || t.includes("uk") ? "Europe & UK" : "Gulf & Asia-Pacific"; return t.includes("agri") ? "Agri-Tech & Rural" : "Switch & Returnship"; };
   const qLower = pathSearch.trim().toLowerCase();
   const filteredPathways = pathways.filter((p) => {
     const catOk = catFilter === "all" || p.cat === catFilter;
+    const subOk = subCatFilter === "all" || getSubCat(p) === subCatFilter;
+    const stateOk = stateFilter === "all" || (stateFilter === "International" ? p.cat === "F" : (p.cat !== "F" || stateFilter === "All India"));
     const qualOk = qualFilter === "all" || EDU_ORDER[qualFilter] >= EDU_ORDER[p.minEducation];
     const searchOk =
       !qLower ||
       p.title.toLowerCase().includes(qLower) ||
       p.target.toLowerCase().includes(qLower) ||
       p.requiredSkills.some((s) => s.toLowerCase().includes(qLower));
-    return catOk && qualOk && searchOk;
+    return catOk && subOk && stateOk && qualOk && searchOk;
   });
 
   const completedSteps = activePath.roadmapTemplate.filter((_, idx) => roadmapDone[`${activePath.id}-${idx}`]).length;
@@ -247,6 +261,7 @@ export default function Home() {
                 <span>Readiness:</span>
                 <span className="font-bold">{readinessTotal}/100</span>
               </div>
+              <button type="button" onClick={() => setShowRegister(true)} className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">{registeredUser ? registeredUser.full_name : "Register Profile"}</button>
               <div className="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200">
                 <button type="button" onClick={() => setRole("candidate")} className={`px-2.5 py-1 text-xs font-semibold rounded-md ${role === "candidate" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}>Candidate</button>
                 <button type="button" onClick={() => setRole("employer")} className={`px-2.5 py-1 text-xs font-semibold rounded-md ${role === "employer" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}>Employer</button>
@@ -305,6 +320,17 @@ export default function Home() {
                   <option value="bachelors">My Qualification: Bachelor&apos;s Degree</option>
                   <option value="masters">My Qualification: Master&apos;s / PG</option>
                 </select>
+                <select value={stateFilter} onChange={(e) => setStateFilter(e.target.value)} className="px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl">
+                  <option value="all">All States &amp; Global</option>
+                  <option value="Telangana">Telangana</option>
+                  <option value="Andhra Pradesh">Andhra Pradesh</option>
+                  <option value="Karnataka">Karnataka</option>
+                  <option value="Maharashtra">Maharashtra</option>
+                  <option value="Tamil Nadu">Tamil Nadu</option>
+                  <option value="Delhi NCR">Delhi NCR</option>
+                  <option value="All India">All India</option>
+                  <option value="International">International</option>
+                </select>
                 <input value={pathSearch} onChange={(e) => setPathSearch(e.target.value)} type="text" placeholder="Search role, exam, or skill..." className="w-full sm:w-56 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
                 <button type="button" onClick={() => { const t = pathSearch.trim(); if (!t) { notify("Type a career name in the search box first, then click + Add Custom Path."); return; } const newP: Pathway = { id: "custom-" + Date.now(), cat: catFilter === "all" ? "A" : catFilter, title: t, target: "Custom User Pathway", avgTimeMonths: 6, minEducation: qualFilter === "all" ? "10th" : qualFilter, requiredSkills: ["Core Fundamentals", "Practical Projects", "Interview / Exam Prep"], obstacles: "Custom pathway—validate local eligibility.", roadmapTemplate: ["Research Eligibility", "Learn Core Fundamentals", "Build Practical Proof", "Mock Practice", "Apply to Verified Openings"] }; setPathways([newP, ...pathways]); setSelectedGoalId(newP.id); setPathSearch(""); notify("Added custom pathway: " + t); }} className="px-3 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl whitespace-nowrap">+ Add Custom Path</button>
               </div>
@@ -313,10 +339,19 @@ export default function Home() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-2">
                 {CATEGORIES.map((c) => (
-                  <button key={c.id} type="button" onClick={() => setCatFilter(c.id)} className={`px-3 py-1.5 rounded-full text-xs font-semibold ${catFilter === c.id ? "bg-indigo-600 text-white" : "bg-white border border-slate-300 text-slate-700"}`}>{c.label}</button>
+                  <button key={c.id} type="button" onClick={() => { setCatFilter(c.id); setSubCatFilter("all"); }} className={`px-3 py-1.5 rounded-full text-xs font-semibold ${catFilter === c.id ? "bg-indigo-600 text-white" : "bg-white border border-slate-300 text-slate-700"}`}>{c.label}</button>
                 ))}
               </div>
               <span className="text-xs font-semibold text-slate-600">Showing {filteredPathways.length} eligible pathways</span>
+            </div>
+            {catFilter !== "all" && SUB_CATS[catFilter] && (
+              <div className="flex flex-wrap gap-1.5">
+                <button type="button" onClick={() => setSubCatFilter("all")} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>All Sub-Categories</button>
+                {SUB_CATS[catFilter].map((sc) => (
+                  <button key={sc} type="button" onClick={() => setSubCatFilter(sc)} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === sc ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>{sc}</button>
+                ))}
+              </div>
+            )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -590,7 +625,45 @@ export default function Home() {
         )}
       </main>
 
+            {showRegister && (
+        <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-extrabold">Candidate Registration</h3>
+              <button type="button" onClick={() => setShowRegister(false)} className="text-slate-500 text-sm font-bold">✕</button>
+            </div>
+            <input value={candName} onChange={(e) => setCandName(e.target.value)} placeholder="Full Name *" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            <input value={candContact} onChange={(e) => setCandContact(e.target.value)} placeholder="Phone Number or Email *" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            <div className="grid grid-cols-2 gap-3">
+              <select value={candState} onChange={(e) => setCandState(e.target.value)} className="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="Telangana">Telangana</option><option value="Andhra Pradesh">Andhra Pradesh</option><option value="Karnataka">Karnataka</option><option value="Maharashtra">Maharashtra</option><option value="Tamil Nadu">Tamil Nadu</option><option value="Delhi NCR">Delhi NCR</option><option value="Other India">Other Indian State</option>
+              </select>
+              <input type="number" value={candGradYear} onChange={(e) => setCandGradYear(Number(e.target.value))} placeholder="Graduation Year" className="px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <select value={education} onChange={(e) => setEducation(e.target.value as EduLevel)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+              <option value="10th">Qualification: 10th Pass</option><option value="12th">Qualification: 12th / Intermediate</option><option value="iti_diploma">Qualification: ITI / Polytechnic Diploma</option><option value="bachelors">Qualification: Bachelor&apos;s Degree</option><option value="masters">Qualification: Master&apos;s / PG</option>
+            </select>
+            <button type="button" onClick={async () => {
+              if (!candName.trim() || !candContact.trim()) { notify("Please enter your Name and Phone/Email."); return; }
+              try {
+                const res = await fetch(`${API_BASE}/api/register`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ full_name: candName, phone_or_email: candContact, state: candState, qualification: education, graduation_year: candGradYear, skills: userSkills, target_goal_id: selectedGoalId }) });
+                const data = await res.json();
+                setRegisteredUser(data.candidate || { full_name: candName, state: candState, qualification: education, share_slug: "profile" });
+              } catch {
+                setRegisteredUser({ full_name: candName, state: candState, qualification: education, share_slug: "local" });
+              }
+              setQualFilter(education);
+              setStateFilter(candState);
+              setShowRegister(false);
+              notify("Registered! Showing all paths eligible for your qualification & state.");
+            }} className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl">
+              Save &amp; Show My Eligible Pathways
+            </button>
+          </div>
+        </div>
+      )}
       {toast && <div className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg">{toast}</div>}
     </div>
   );
 }
+
