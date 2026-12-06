@@ -130,7 +130,8 @@ const INITIAL_OPPORTUNITIES = [
   { id: "opp-7", org: "Railway Recruitment Board (RRB)", title: "RRB NTPC, ALP, JE & Technician Openings", type: "Government", eligibility: "10th + ITI / 12th / Graduate", skills: ["Mathematics", "Reasoning", "General Science"], experience: "Fresher Eligible", location: "All India", salary: "7th CPC Pay Levels", deadline: "Per RRB Notice", link: "https://www.rrbcdg.gov.in/", source: "Official RRB Portal", verifiedDate: "2026-12-06", verified: true },
   { id: "opp-8", org: "Institute of Banking Personnel Selection (IBPS)", title: "IBPS PO, Clerk & RRB Officer Scale", type: "Government", eligibility: "Any Graduate", skills: ["Quant & DI", "Reasoning Ability", "Banking Awareness"], experience: "Fresher Eligible", location: "All India", salary: "IBA Scale", deadline: "Annual Calendar", link: "https://www.ibps.in/", source: "Official IBPS Portal", verifiedDate: "2026-12-06", verified: true },
   { id: "opp-9", org: "Startup India (DPIIT)", title: "Startup Recognition, Seed Fund & Mentorship", type: "Fresher / Entry-Level", eligibility: "Registered Indian Entity / Idea Stage", skills: ["Problem Discovery", "MVP Prototyping"], experience: "Founders", location: "Pan-India", salary: "Grants & Seed Fund", deadline: "Rolling", link: "https://www.startupindia.gov.in/", source: "Official Govt Portal", verifiedDate: "2026-12-06", verified: true },
-  { id: "opp-10", org: "Ministry of External Affairs (eMigrate)", title: "Verified Overseas Employment & Recruitment Agencies", type: "International", eligibility: "Skilled / Trade / Professional", skills: ["Trade / Corporate Skill", "eMigrate Verification"], experience: "Varies", location: "UAE, Saudi, Europe, Singapore", salary: "Contract Disclosed", deadline: "Rolling", link: "https://emigrate.gov.in/", source: "Official MEA Portal", verifiedDate: "2026-12-06", verified: true },  { id: "opp-5", org: "Aggregator Feed (Third-Party Sample)", title: "Remote Junior Data Analyst (Contract)", type: "Remote / WFH", eligibility: "Any Graduate", skills: ["Excel & Spreadsheets", "SQL"], experience: "0–2 Years", location: "Remote (India)", salary: "Not officially disclosed", deadline: "2026-12-28", link: "https://www.ncs.gov.in/", source: "Third-Party Aggregator", verifiedDate: "2026-11-28", verified: false },
+  { id: "opp-10", org: "Ministry of External Affairs (eMigrate)", title: "Verified Overseas Employment & Recruitment Agencies", type: "International", eligibility: "Skilled / Trade / Professional", skills: ["Trade / Corporate Skill", "eMigrate Verification"], experience: "Varies", location: "UAE, Saudi, Europe, Singapore", salary: "Contract Disclosed", deadline: "Rolling", link: "https://emigrate.gov.in/", source: "Official MEA Portal", verifiedDate: "2026-12-06", verified: true },
+  { id: "opp-5", org: "Aggregator Feed (Third-Party Sample)", title: "Remote Junior Data Analyst (Contract)", type: "Remote / WFH", eligibility: "Any Graduate", skills: ["Excel & Spreadsheets", "SQL"], experience: "0–2 Years", location: "Remote (India)", salary: "Not officially disclosed", deadline: "2026-12-28", link: "https://www.ncs.gov.in/", source: "Third-Party Aggregator", verifiedDate: "2026-11-28", verified: false },
 ];
 
 const EXPERIENCE_ITEMS = [
@@ -208,6 +209,13 @@ export default function Home() {
   };
 
   const activePath = pathways.find((p) => p.id === selectedGoalId) || pathways[0];
+
+  useEffect(() => {
+    if (activePath?.avgTimeMonths) {
+      setTimeframeMonths(activePath.avgTimeMonths);
+    }
+  }, [activePath?.id, activePath?.avgTimeMonths]);
+
   const matchedSkills = activePath.requiredSkills.filter((s) => userSkills.includes(s));
   const missingSkills = activePath.requiredSkills.filter((s) => !userSkills.includes(s));
   const eduMet = EDU_ORDER[education] >= EDU_ORDER[activePath.minEducation];
@@ -220,7 +228,7 @@ export default function Home() {
   const readinessTotal = Math.min(100, skillScore + eduScore + projScore + interviewScore + timeScore);
   const band = readinessTotal >= 75 ? "Competitive" : readinessTotal >= 50 ? "Developing" : "Early Stage";
 
-    const searchOnlineCareers = async (term: string) => {
+  const searchOnlineCareers = async (term: string) => {
     const q = term.trim();
     if (!q) return;
     setWebLoading(true);
@@ -246,6 +254,7 @@ export default function Home() {
     }
     setWebLoading(false);
   };
+
   const toggleSkill = (skill: string) => {
     setUserSkills((prev) => (prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]));
   };
@@ -367,7 +376,9 @@ export default function Home() {
                   <option value="bachelors">My Qualification: Bachelor&apos;s Degree</option>
                   <option value="masters">My Qualification: Master&apos;s / PG</option>
                 </select>
-                <select value={streamFilter} onChange={(e) => setStreamFilter(e.target.value)} className="px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl">{DEGREE_STREAMS.map((st) => (<option key={st} value={st}>{st}</option>))}</select><select value={stateFilter} onChange={(e) => setStateFilter(e.target.value)} className="px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl"><option value="all">All States &amp; Global (36+ Regions)</option><option value="All India">All India (Central &amp; Private)</option><option value="International">International / Global</option>{INDIA_STATES.map((st) => (<option key={st} value={st}>{st}</option>))}</select><input value={pathSearch} onChange={(e) => setPathSearch(e.target.value)} type="text" placeholder="Search role, exam, or skill..." className="w-full sm:w-56 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
+                <select value={streamFilter} onChange={(e) => setStreamFilter(e.target.value)} className="px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl">{DEGREE_STREAMS.map((st) => (<option key={st} value={st}>{st}</option>))}</select>
+                <select value={stateFilter} onChange={(e) => setStateFilter(e.target.value)} className="px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl"><option value="all">All States &amp; Global (36+ Regions)</option><option value="All India">All India (Central &amp; Private)</option><option value="International">International / Global</option>{INDIA_STATES.map((st) => (<option key={st} value={st}>{st}</option>))}</select>
+                <input value={pathSearch} onChange={(e) => setPathSearch(e.target.value)} type="text" placeholder="Search role, exam, or skill..." className="w-full sm:w-56 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
                 <button type="button" onClick={() => { const t = pathSearch.trim(); if (!t) { notify("Type a career name in the search box first, then click + Add Custom Path."); return; } const newP: Pathway = { id: "custom-" + Date.now(), cat: catFilter === "all" ? "A" : catFilter, title: t, target: "Custom User Pathway", avgTimeMonths: 6, minEducation: qualFilter === "all" ? "10th" : qualFilter, requiredSkills: ["Core Fundamentals", "Practical Projects", "Interview / Exam Prep"], obstacles: "Custom pathway—validate local eligibility.", roadmapTemplate: ["Research Eligibility", "Learn Core Fundamentals", "Build Practical Proof", "Mock Practice", "Apply to Verified Openings"] }; setPathways([newP, ...pathways]); setSelectedGoalId(newP.id); setPathSearch(""); notify("Added custom pathway: " + t); }} className="px-3 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl whitespace-nowrap">+ Add Custom Path</button>
               </div>
             </div>
@@ -381,13 +392,14 @@ export default function Home() {
               <span className="text-xs font-semibold text-slate-600">Showing {filteredPathways.length} eligible pathways</span>
             </div>
 
-            {catFilter !== "all" && SUB_CATS[catFilter] && (<div className="flex flex-wrap gap-1.5">{[<button key="all" type="button" onClick={() => setSubCatFilter("all")} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>All Sub-Categories</button>, ...SUB_CATS[catFilter].map((sc) => (<button key={sc} type="button" onClick={() => setSubCatFilter(sc)} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === sc ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>{sc}</button>))]}</div>)}                        {pathSearch.trim().length >= 3 && (
+            {catFilter !== "all" && SUB_CATS[catFilter] && (<div className="flex flex-wrap gap-1.5">{[<button key="all" type="button" onClick={() => setSubCatFilter("all")} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>All Sub-Categories</button>, ...SUB_CATS[catFilter].map((sc) => (<button key={sc} type="button" onClick={() => setSubCatFilter(sc)} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${subCatFilter === sc ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>{sc}</button>))]}</div>)}
+            {pathSearch.trim().length >= 3 && (
               <div className="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-indigo-900">Live Online Career Lookup for &ldquo;{pathSearch}&rdquo;</span>
                   <div className="flex gap-2">
                     <button type="button" onClick={() => searchOnlineCareers(pathSearch)} className="px-3 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg">{webLoading ? "Searching..." : "Fetch Live Web Info"}</button>
-                    <a href={`https://www.google.com/search?q=${encodeURIComponent(pathSearch + " career eligibility India official")}`} target="_blank" rel="noreferrer" className="px-3 py-1.5 text-xs font-semibold bg-white border border-indigo-300 text-indigo-700 rounded-lg">↗ Google Official Results</a>
+                    <a href={`https://www.google.com/search?q=${encodeURIComponent(pathSearch + " career eligibility India official")}`} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 text-xs font-semibold bg-white border border-indigo-300 text-indigo-700 rounded-lg">↗ Google Official Results</a>
                   </div>
                 </div>
                 {webResults.length > 0 && (
@@ -397,7 +409,7 @@ export default function Home() {
                         <div className="font-bold text-xs text-slate-900">{w.title}</div>
                         <p className="text-[11px] text-slate-600 line-clamp-3">{w.extract}</p>
                         <div className="flex items-center justify-between pt-1">
-                          <a href={w.url} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-indigo-600 hover:underline">Read Full Guide →</a>
+                          <a href={w.url} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-indigo-600 hover:underline">Read Full Guide →</a>
                           <button type="button" onClick={() => { const newP: Pathway = { id: "web-" + Date.now(), cat: "A", title: w.title, target: "Global / Online Career Track", avgTimeMonths: 12, minEducation: education, requiredSkills: ["Core Domain Knowledge", "Official Qualifications", "Practical Experience", "Interview / Exam Prep"], obstacles: "Validate official regional eligibility & licensing.", roadmapTemplate: ["Study Official Requirements", "Build Core Foundations", "Gain Practical Proof", "Prepare Assessments", "Apply to Verified Openings"] }; setPathways([newP, ...pathways]); setSelectedGoalId(newP.id); setActiveTab("probability"); notify("Added & opened: " + w.title); }} className="px-2 py-1 text-[11px] font-semibold bg-slate-900 text-white rounded-md">Assess This</button>
                         </div>
                       </div>
@@ -577,10 +589,10 @@ export default function Home() {
                       <span className={`px-2.5 py-0.5 rounded-full font-bold ${o.verified ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{o.verified ? "Verified Official Source" : "Third-Party / Unverified"}</span>
                       <span className="text-slate-500">{o.type}</span>
                     </div>
-                    <h3 className="font-bold text-base">{o.title}</h3>
+                    <h3 className="font-bold text-base capitalize">{o.title}</h3>
                     <p className="text-xs font-semibold text-indigo-700">{o.org}</p>
                     <p className="text-xs text-slate-600">{o.location} · {o.salary} · Deadline: {o.deadline}</p>
-                    <a href={o.link} target="_blank" rel="noreferrer" className="inline-block text-xs font-bold text-indigo-600 hover:underline pt-1">Official Link →</a>
+                    <a href={o.link} target="_blank" rel="noopener noreferrer" className="inline-block text-xs font-bold text-indigo-600 hover:underline pt-1">Official Link →</a>
                   </div>
                 ))}
             </div>
@@ -605,7 +617,21 @@ export default function Home() {
                     <h3 className="font-bold text-sm mt-2">{e.title}</h3>
                     <p className="text-xs text-slate-600 mt-1">{e.desc}</p>
                   </div>
-                  <button type="button" onClick={() => { setProjects((p) => p + 1); if (!userSkills.includes(e.skill)) setUserSkills([...userSkills, e.skill]); setPassportItems([{ title: e.title, type: e.paid ? "Paid Project" : "Learning Challenge", date: "2026-12-06" }, ...passportItems]); notify("Added to Career Passport!"); }} className="w-full py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const proofUrl = window.prompt(`Paste your GitHub or demo URL for "${e.title}":`);
+                      if (!proofUrl || !proofUrl.trim()) {
+                        notify("Please provide a project link to submit.");
+                        return;
+                      }
+                      setProjects((p) => p + 1);
+                      if (!userSkills.includes(e.skill)) setUserSkills([...userSkills, e.skill]);
+                      setPassportItems([{ title: `${e.title} (${proofUrl.trim()})`, type: e.paid ? "Paid Project" : "Learning Challenge", date: "2026-12-06" }, ...passportItems]);
+                      notify("Added to Career Passport!");
+                    }}
+                    className="w-full py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl"
+                  >
                     Submit Work &amp; Add to Passport
                   </button>
                 </div>
@@ -667,13 +693,73 @@ export default function Home() {
                 <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${empVerified ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{empVerified ? "Verified" : "Pending"}</span>
               </div>
               <input value={empOrgName} onChange={(e) => setEmpOrgName(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              <button type="button" onClick={() => { setEmpVerified(true); notify("Organisation verified!"); }} className="w-full py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl">Verify Organisation</button>
+              <button
+                type="button"
+                onClick={() => {
+                  const regInfo = window.prompt("Enter your company email or GSTIN/CIN to verify:");
+                  if (!regInfo || !regInfo.trim()) {
+                    notify("Verification details are required.");
+                    return;
+                  }
+                  setEmpVerified(true);
+                  notify("Organisation verified!");
+                }}
+                className="w-full py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl"
+              >
+                Verify Organisation
+              </button>
               <hr />
               <input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Job Title (e.g. Junior Python Dev)" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
               <input value={jobLoc} onChange={(e) => setJobLoc(e.target.value)} placeholder="Location" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
               <input value={jobSalary} onChange={(e) => setJobSalary(e.target.value)} placeholder="Salary (e.g. ₹4.5 - 6 LPA)" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
               <input value={jobSkills} onChange={(e) => setJobSkills(e.target.value)} placeholder="Required Skills (comma-separated)" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              <button type="button" onClick={() => { if (!jobTitle) return; const skillsArr = jobSkills.split(",").map((s) => s.trim()).filter(Boolean); fetch(`${API_BASE}/api/opportunities`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ org_name: empOrgName, title: jobTitle, opportunity_type: "Fresher / Entry-Level", eligibility: "Per Employer", required_skills: skillsArr, location: jobLoc, salary_disclosed: jobSalary || "Not disclosed" }) }).catch(() => {}); setOpportunities([{ id: "opp-" + Date.now(), org: empOrgName, title: jobTitle, type: "Fresher / Entry-Level", eligibility: "Per Employer", skills: skillsArr, experience: "0–1 Years", location: jobLoc, salary: jobSalary || "Not disclosed", deadline: "2026-12-31", link: "https://www.ncs.gov.in/", source: "WORKBRIDGE Employer Portal", verifiedDate: "Live DB", verified: true }, ...opportunities]); setJobTitle(""); notify("Vacancy saved to Neon DB & Marketplace!"); }} className="w-full py-2.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!jobTitle.trim()) {
+                    notify("Please enter a Job Title before publishing.");
+                    return;
+                  }
+                  const skillsArr = jobSkills.split(",").map((s) => s.trim()).filter(Boolean);
+                  fetch(`${API_BASE}/api/opportunities`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      org_name: empOrgName,
+                      title: jobTitle.trim(),
+                      opportunity_type: "Fresher / Entry-Level",
+                      eligibility: "Per Employer",
+                      required_skills: skillsArr,
+                      location: jobLoc,
+                      salary_disclosed: jobSalary || "Not disclosed",
+                    }),
+                  }).catch(() => {});
+                  setOpportunities([
+                    {
+                      id: "opp-" + Date.now(),
+                      org: empOrgName,
+                      title: jobTitle.trim(),
+                      type: "Fresher / Entry-Level",
+                      eligibility: "Per Employer",
+                      skills: skillsArr,
+                      experience: "0–1 Years",
+                      location: jobLoc,
+                      salary: jobSalary || "Not disclosed",
+                      deadline: "2026-12-31",
+                      link: "https://www.ncs.gov.in/",
+                      source: "WORKBRIDGE Employer Portal",
+                      verifiedDate: "Live DB",
+                      verified: true,
+                    },
+                    ...opportunities,
+                  ]);
+                  setJobTitle("");
+                  setJobSalary("");
+                  setJobSkills("");
+                  notify("Vacancy saved to Neon DB & Marketplace!");
+                }}
+                className="w-full py-2.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl"
+              >
                 Publish to Marketplace
               </button>
             </div>
@@ -688,12 +774,12 @@ export default function Home() {
         )}
       </main>
 
-            {showRegister && (
+      {showRegister && (
         <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-extrabold">Candidate Registration</h3>
-              <button type="button" onClick={() => setShowRegister(false)} className="text-slate-500 text-sm font-bold">✕</button>
+              <button type="button" aria-label="Close modal" onClick={() => setShowRegister(false)} className="text-slate-500 hover:text-slate-800 text-xl leading-none font-bold">&times;</button>
             </div>
             <input value={candName} onChange={(e) => setCandName(e.target.value)} placeholder="Full Name *" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
             <input value={candContact} onChange={(e) => setCandContact(e.target.value)} placeholder="Phone Number or Email *" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
@@ -730,8 +816,3 @@ export default function Home() {
     </div>
   );
 }
-
-
-
-
-
