@@ -250,3 +250,34 @@ def create_opportunity(opp: OpportunityCreate):
             )
         conn.commit()
     return {"id": str(new_id), "status": "published"}
+
+
+@app.get("/api/passport/{slug}")
+def get_passport(slug: str):
+    if not DATABASE_URL:
+        raise HTTPException(status_code=503, detail="Database not configured")
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT u.full_name, u.education_level, u.graduation_year, u.location,
+                       p.headline, p.skills, p.share_slug
+                FROM career_passports p
+                JOIN users u ON u.id = p.user_id
+                WHERE p.share_slug = %s
+                LIMIT 1;
+                """,
+                (slug,),
+            )
+            row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Career Passport not found")
+    return {
+        "full_name": row[0],
+        "education_level": row[1],
+        "graduation_year": row[2],
+        "location": row[3],
+        "headline": row[4],
+        "skills": row[5] if isinstance(row[5], list) else [],
+        "share_slug": row[6],
+    }

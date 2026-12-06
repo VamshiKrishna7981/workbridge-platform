@@ -647,7 +647,26 @@ export default function Home() {
                 <h2 className="text-xl font-extrabold">WORKBRIDGE Career Passport</h2>
                 <p className="text-sm text-slate-600">Target: {activePath.title} · Qualification: {EDU_LABELS[education]} · Readiness: {readinessTotal}/100</p>
               </div>
-              <button type="button" onClick={() => notify("Shareable Career Passport link copied!")} className="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl">Share Passport</button>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!registeredUser?.share_slug) {
+                    setShowRegister(true);
+                    notify("Register your profile to create a shareable Career Passport link.");
+                    return;
+                  }
+                  const passportUrl = `${window.location.origin}/passport/${registeredUser.share_slug}`;
+                  try {
+                    await navigator.clipboard.writeText(passportUrl);
+                    notify(`Copied: ${passportUrl}`);
+                  } catch {
+                    notify(`Unable to copy passport link: ${passportUrl}`);
+                  }
+                }}
+                className="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl"
+              >
+                Share Passport
+              </button>
             </div>
             <div>
               <h3 className="text-xs font-bold uppercase text-slate-500 mb-2">Verified Skills</h3>
