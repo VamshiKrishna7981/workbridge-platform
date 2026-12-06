@@ -97,7 +97,132 @@ const INITIAL_PATHWAYS: Pathway[] = [
     obstacles: "Explaining career gaps and translating past domain experience.",
     roadmapTemplate: ["Advanced Excel & Metrics", "SQL Querying Mastery", "Power BI / Tableau Dashboards", "2 Analytics Case Studies", "Returnship Applications", "Mock Case Interviews"],
   },
-];
+  {
+    id: "data-analytics", cat: "A", title: "Data Analyst & Business Intelligence",
+    target: "Entry-Level Data Analyst (India)", avgTimeMonths: 6, minEducation: "bachelors",
+    requiredSkills: ["Excel & Spreadsheets", "SQL", "Power BI / Tableau", "Python", "Statistics"],
+    obstacles: "Portfolio quality matters more than certificates.",
+    roadmapTemplate: ["Excel & Business Metrics", "SQL Joins & Window Functions", "Power BI / Tableau Dashboards", "Python Pandas Cleaning", "2 Case Studies on GitHub", "Apply for Analyst Roles"],
+  },
+  {
+    id: "finance-accounting", cat: "A", title: "Finance, Accounting & Financial Analyst",
+    target: "Financial Analyst / Accounts Executive", avgTimeMonths: 6, minEducation: "bachelors",
+    requiredSkills: ["Financial Accounting", "Tally / ERP", "Excel Modeling", "GST & Taxation", "Financial Statements"],
+    obstacles: "Practical Tally/GST filing experience is often expected.",
+    roadmapTemplate: ["Accounting & Balance Sheet Basics", "Tally Prime & GST Compliance", "Excel Financial Modeling", "Valuation & Ratio Analysis", "Internship / Practical Ledger Project", "Apply to Finance & Audit Firms"],
+  },
+  {
+    id: "sales-marketing", cat: "A", title: "Sales, Growth & Digital Marketing",
+    target: "Digital Marketer / Business Development", avgTimeMonths: 4, minEducation: "10th_12th",
+    requiredSkills: ["SEO & Content", "Meta & Google Ads", "CRM & Lead Generation", "Analytics (GA4)", "Communication"],
+    obstacles: "Employers look for measurable campaign or outreach results.",
+    roadmapTemplate: ["Marketing & Funnel Basics", "SEO, Content & Social Media", "Paid Ads & GA4 Tracking", "Run a Live Mini-Campaign", "Build Case Study Deck", "Apply for Growth / BDE Roles"],
+  },
+  {
+    id: "human-resources", cat: "A", title: "Human Resources & Talent Acquisition",
+    target: "HR Executive / Technical Recruiter", avgTimeMonths: 4, minEducation: "bachelors",
+    requiredSkills: ["Talent Sourcing", "Interview Screening", "HR Operations & Payroll", "Labor Law Basics", "Excel & ATS"],
+    obstacles: "High competition for entry-level generalist roles.",
+    roadmapTemplate: ["Recruitment Lifecycle & Sourcing", "Boolean Search & LinkedIn Recruiting", "HRMS, Payroll & Compliance", "Mock Candidate Screening", "HR Internship / Project", "Apply for HR & TA Roles"],
+  },
+  {
+    id: "management-pm", cat: "A", title: "Management & Product / Operations",
+    target: "Associate Product / Operations Manager", avgTimeMonths: 8, minEducation: "bachelors",
+    requiredSkills: ["Product Thinking", "SQL & Metrics", "Stakeholder Communication", "Agile & Roadmaps", "Problem Solving"],
+    obstacles: "APM roles are competitive; strong product teardowns help.",
+    roadmapTemplate: ["Product & Ops Fundamentals", "User Research & Wireframing", "Metrics, SQL & A/B Testing", "Publish 3 Product Teardowns", "Mock Product Cases", "Apply for APM / Ops Roles"],
+  },
+  {
+    id: "railways-rrb", cat: "B", title: "Railways Recruitment (RRB NTPC / JE)",
+    target: "Indian Railways Technical & Non-Technical", avgTimeMonths: 9, minEducation: "10th_12th",
+    requiredSkills: ["Mathematics", "General Intelligence & Reasoning", "General Science", "General Awareness", "Speed & Accuracy"],
+    obstacles: "Massive applicant volume; CBT speed and accuracy are decisive.",
+    roadmapTemplate: ["NCERT Science & Math Basics", "Reasoning & Arithmetic Drills", "Static GK & Railway Updates", "Previous Year CBT Papers", "Timed Mock Series", "Official RRB Portal Application"],
+  },
+  {
+    id: "defence-cds", cat: "B", title: "Defence Services (NDA / CDS / AFCAT)",
+    target: "Indian Armed Forces Officer Entry", avgTimeMonths: 12, minEducation: "bachelors",
+    requiredSkills: ["Mathematics", "English & GK", "Physical Fitness", "SSB Psychological Tests", "OLQ & Interview"],
+    obstacles: "Clearing both written exam and 5-day SSB interview.",
+    roadmapTemplate: ["Written Exam Syllabus (Math/English/GK)", "Daily Physical & Running Routine", "Current Affairs & Defence GK", "Written Mock Tests", "SSB OIR, PPDT & GTO Prep", "Official UPSC / Join Indian Army Portal"],
+  },
+  {
+    id: "state-govt-psu", cat: "B", title: "State Govt (TSPSC/APPSC) & PSU (GATE)",
+    target: "State Civil Services / Navratna PSU", avgTimeMonths: 12, minEducation: "bachelors",
+    requiredSkills: ["Core Engineering / Subject", "State History & Economy", "General Studies", "Aptitude", "Test Practice"],
+    obstacles: "Irregular exam calendars; keep a parallel skill backup.",
+    roadmapTemplate: ["Map Official State / GATE Syllabus", "Core Subject Mastery", "State-Specific GK & Current Affairs", "Previous Year Question Papers", "Full-Length Test Series", "Official Notification Application"],
+  },
+  {
+    id: "engineering-mtech", cat: "C", title: "Engineering & M.Tech (GATE / Higher Studies)",
+    target: "IIT / NIT M.Tech or Research Admission", avgTimeMonths: 12, minEducation: "bachelors",
+    requiredSkills: ["Engineering Mathematics", "Core CS/ECE/Mech Subjects", "General Aptitude", "Problem Solving", "Research Basics"],
+    obstacles: "Requires high GATE score and consistent conceptual depth.",
+    roadmapTemplate: ["Syllabus & Weightage Audit", "Core Subject Concept Building", "Engineering Math & Aptitude", "25 Years GATE PYQs", "All-India Mock Series", "COAP / CCMT Counselling"],
+  },
+  {
+    id: "medical-neet", cat: "C", title: "Medical Education (NEET UG / PG)",
+    target: "MBBS / MD / Allied Medical Seat", avgTimeMonths: 12, minEducation: "10th_12th",
+    requiredSkills: ["Biology (NCERT Mastery)", "Chemistry", "Physics Numericals", "Clinical Recall", "Exam Stamina"],
+    obstacles: "Extreme cutoff pressure; NCERT line-by-line accuracy required.",
+    roadmapTemplate: ["NCERT Line-by-Line Revision", "Physics & Chemistry Problem Sets", "Chapter-Wise MCQs", "Error Notebook Review", "Full 200-Min Mock Tests", "MCC / State Counselling"],
+  },
+  {
+    id: "intl-education", cat: "C", title: "International Education (MS / MBA Abroad)",
+    target: "Global University Admit + Scholarship", avgTimeMonths: 12, minEducation: "bachelors",
+    requiredSkills: ["IELTS / TOEFL", "GRE / GMAT", "SOP & LORs", "Academic Projects", "Scholarship Research"],
+    obstacles: "Tuition cost and visa timelines; target DAAD/Chevening/Fulbright.",
+    roadmapTemplate: ["Shortlist Countries & Target Universities", "IELTS / TOEFL + GRE/GMAT Prep", "Build Research / Work Portfolio", "Draft SOP & Secure LORs", "Apply Before Priority Deadlines", "Funding & Student Visa"],
+  },
+  {
+    id: "ca-cfa", cat: "C", title: "Professional Qualifications (CA / CMA / CFA)",
+    target: "Chartered Accountant / CFA Charter", avgTimeMonths: 18, minEducation: "10th_12th",
+    requiredSkills: ["Accounting & Audit", "Corporate Law", "Taxation", "Financial Reporting", "Ethics & Valuation"],
+    obstacles: "Low pass rates per level; requires disciplined revision cycles.",
+    roadmapTemplate: ["Register with ICAI / CFA Institute", "Complete Core Modules", "Solve Past Exam Papers", "Articleship / Practical Training", "Mock Exams Under Time Limit", "Final Level Clearance"],
+  },
+  {
+    id: "online-small-biz", cat: "D", title: "Online Business & E-Commerce (D2C / MSME)",
+    target: "Profitable Online Store / Small Business", avgTimeMonths: 6, minEducation: "10th_12th",
+    requiredSkills: ["Product Sourcing", "E-Commerce Setup (ONDC/Shopify)", "Digital Ads", "Unit Economics & GST", "Customer Support"],
+    obstacles: "High return rates (RTO) and ad spend burn without margin control.",
+    roadmapTemplate: ["Niche & Margin Calculation", "Supplier Sourcing & Sample Test", "Launch Store / ONDC / Amazon", "Acquire First 50 Orders", "Optimize Logistics & Retention", "MSME / Udyam & GST Registration"],
+  },
+  {
+    id: "freelancing-pro", cat: "D", title: "Freelancing & Independent Consulting",
+    target: "Consistent Monthly Freelance Income", avgTimeMonths: 4, minEducation: "10th_12th",
+    requiredSkills: ["Core Deliverable Skill", "Portfolio & Case Studies", "Client Outreach", "Pricing & Contracts", "Delivery Quality"],
+    obstacles: "Finding initial clients without reviews.",
+    roadmapTemplate: ["Pick 1 High-Demand Micro-Service", "Build 3 Sample Case Studies", "Set Up Portfolio & LinkedIn", "Send 20 Personalized Pitches/Week", "Deliver First 3 Paid Projects", "Scale Retainers & Referrals"],
+  },
+  {
+    id: "healthcare-support", cat: "E", title: "Healthcare Support & Paramedical Technician",
+    target: "Lab Tech / Nursing Assistant / EMT", avgTimeMonths: 6, minEducation: "10th_12th",
+    requiredSkills: ["Patient Care Basics", "Vital Signs & First Aid", "Lab Diagnostics", "Hygiene & Safety", "Hospital Workflow"],
+    obstacles: "Requires accredited clinical training hours.",
+    roadmapTemplate: ["Anatomy & Patient Care Basics", "NSDC / Paramedical Certification", "Clinical Lab & Equipment Training", "Hospital Internship", "Certification Exam", "Apply to Hospitals & Diagnostics"],
+  },
+  {
+    id: "hospitality-logistics", cat: "E", title: "Hospitality, Supply Chain & Logistics",
+    target: "Hospitality Executive / Warehouse & Ops Lead", avgTimeMonths: 4, minEducation: "10th_12th",
+    requiredSkills: ["Inventory & WMS", "Customer Service", "Safety & Dispatch", "Excel & Tracking", "Team Coordination"],
+    obstacles: "Shift-based schedules; growth depends on ops efficiency.",
+    roadmapTemplate: ["Operations & Service Basics", "Inventory / Hospitality Software", "Skill India / Sector Certification", "On-the-Job Apprenticeship", "Build Supervisor Skills", "Apply to Logistics & Hotel Chains"],
+  },
+  {
+    id: "intl-overseas-jobs", cat: "F", title: "Overseas Employment (UK / UAE / Singapore / Canada)",
+    target: "Verified Work Visa & Global Role", avgTimeMonths: 9, minEducation: "bachelors",
+    requiredSkills: ["In-Demand Technical/Trade Skill", "English (IELTS)", "Global Resume Format", "Credential Verification", "Visa Compliance"],
+    obstacles: "Beware of fake recruitment agents; use only official eMigrate & employer portals.",
+    roadmapTemplate: ["Check Official Country Shortage Lists", "Verify Credentials & Passport", "IELTS / Language Qualification", "Apply Directly to Licensed Employers", "Verify Job Offer on eMigrate", "Work Visa & Relocation"],
+  },
+  {
+    id: "career-switch-promotion", cat: "G", title: "Career Switch & Leadership Promotion",
+    target: "Role Transition or Senior Promotion", avgTimeMonths: 6, minEducation: "bachelors",
+    requiredSkills: ["Transferable Domain Skills", "New Target Skillset", "Quantified Impact Resume", "System / Strategy Thinking", "Executive Communication"],
+    obstacles: "Translating old experience into the new role's vocabulary.",
+    roadmapTemplate: ["Audit Transferable Strengths", "Close Top 3 Target Skill Gaps", "Build 1 Cross-Functional Project", "Rewrite Resume Around Outcomes", "Internal Mobility / Network Outreach", "Target Interviews"],
+  },];
 
 const INITIAL_OPPORTUNITIES = [
   { id: "opp-1", org: "National Career Service (MoLE, Govt. of India)", title: "Junior Software & IT Support Roles", type: "Fresher / Entry-Level", eligibility: "Graduate / Diploma in CS/IT", skills: ["Programming Fundamentals", "SQL"], experience: "0–1 Years", location: "Pan-India", salary: "Officially disclosed per listing", deadline: "Rolling", link: "https://www.ncs.gov.in/", source: "Official Govt Portal", verifiedDate: "2026-12-01", verified: true },
@@ -222,7 +347,7 @@ export default function Home() {
           </div>
 
           {role === "candidate" && (
-            <nav className="flex items-center gap-1.5 overflow-x-auto pb-2.5 pt-1 text-xs sm:text-sm font-medium">
+            <nav className="flex items-center gap-1.5 flex-wrap pb-2.5 pt-1 text-xs sm:text-sm font-medium">
               {[
                 ["pathways", "Pathways"],
                 ["probability", "Readiness & Chances"],
@@ -549,4 +674,5 @@ export default function Home() {
     </div>
   );
 }
+
 
