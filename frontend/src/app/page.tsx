@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 type Pathway = {
   id: string;
@@ -141,6 +142,7 @@ export default function Home() {
   const [empVerified, setEmpVerified] = useState(false);
   const [empOrgName, setEmpOrgName] = useState("TechNova Solutions Pvt. Ltd.");
   const [toast, setToast] = useState("");
+  useEffect(() => { fetch(`${API_BASE}/api/opportunities`).then(r => r.json()).then(rows => { if (Array.isArray(rows) && rows.length) setOpportunities(prev => [...rows.map((r: any) => ({ ...r, org: r.source, experience: "0–1 Years", deadline: "Rolling", verifiedDate: "Live DB" })), ...prev]); }).catch(() => {}); }, []);
   const [jobTitle, setJobTitle] = useState("");
   const [jobLoc, setJobLoc] = useState("Hyderabad");
   const [jobSalary, setJobSalary] = useState("");
@@ -528,7 +530,7 @@ export default function Home() {
               <input value={jobLoc} onChange={(e) => setJobLoc(e.target.value)} placeholder="Location" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
               <input value={jobSalary} onChange={(e) => setJobSalary(e.target.value)} placeholder="Salary (e.g. ₹4.5 - 6 LPA)" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
               <input value={jobSkills} onChange={(e) => setJobSkills(e.target.value)} placeholder="Required Skills (comma-separated)" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              <button type="button" onClick={() => { if (!jobTitle) return; setOpportunities([{ id: "opp-" + Date.now(), org: empOrgName, title: jobTitle, type: "Fresher / Entry-Level", eligibility: "Per Employer", skills: jobSkills.split(",").map((s) => s.trim()).filter(Boolean), experience: "0–1 Years", location: jobLoc, salary: jobSalary || "Not disclosed", deadline: "2026-12-31", link: "https://www.ncs.gov.in/", source: "WORKBRIDGE Employer Portal", verifiedDate: "2026-12-05", verified: true }, ...opportunities]); setJobTitle(""); notify("Vacancy published to Opportunities!"); }} className="w-full py-2.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl">
+              <button type="button" onClick={() => { if (!jobTitle) return; const skillsArr = jobSkills.split(",").map((s) => s.trim()).filter(Boolean); fetch(`${API_BASE}/api/opportunities`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ org_name: empOrgName, title: jobTitle, opportunity_type: "Fresher / Entry-Level", eligibility: "Per Employer", required_skills: skillsArr, location: jobLoc, salary_disclosed: jobSalary || "Not disclosed" }) }).catch(() => {}); setOpportunities([{ id: "opp-" + Date.now(), org: empOrgName, title: jobTitle, type: "Fresher / Entry-Level", eligibility: "Per Employer", skills: skillsArr, experience: "0–1 Years", location: jobLoc, salary: jobSalary || "Not disclosed", deadline: "2026-12-31", link: "https://www.ncs.gov.in/", source: "WORKBRIDGE Employer Portal", verifiedDate: "Live DB", verified: true }, ...opportunities]); setJobTitle(""); notify("Vacancy published to Opportunities!"); }} className="w-full py-2.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl">
                 Publish to Marketplace
               </button>
             </div>
@@ -547,3 +549,4 @@ export default function Home() {
     </div>
   );
 }
+
