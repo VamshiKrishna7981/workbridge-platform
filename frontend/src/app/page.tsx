@@ -224,6 +224,49 @@ const INITIAL_PATHWAYS: Pathway[] = [
     roadmapTemplate: ["Audit Transferable Strengths", "Close Top 3 Target Skill Gaps", "Build 1 Cross-Functional Project", "Rewrite Resume Around Outcomes", "Internal Mobility / Network Outreach", "Target Interviews"],
   },];
 
+  {
+    id: "police-si", cat: "B", title: "Police Sub-Inspector (SI) & State Uniformed Services",
+    target: "State Police SI / Constable / CAPF", avgTimeMonths: 9, minEducation: "bachelors",
+    requiredSkills: ["General Studies", "Reasoning & Arithmetic", "State GK & Law", "Physical Endurance (PET/PST)", "Hindi / Regional Language"],
+    obstacles: "Requires clearing both CBT written exam and physical efficiency tests.",
+    roadmapTemplate: ["Written Exam Syllabus & State GK", "Arithmetic & Reasoning Practice", "Daily Running & Physical Endurance", "Previous Year SI Papers", "Full Timed Mock Tests", "Official State Police Recruitment Form"],
+  },
+  {
+    id: "teaching-tet", cat: "B", title: "Teaching & Academia (CTET / State TET / UGC-NET)",
+    target: "Govt School Teacher / Assistant Professor", avgTimeMonths: 8, minEducation: "bachelors",
+    requiredSkills: ["Child Development & Pedagogy", "Subject Mastery", "Teaching Aptitude", "Research & Reasoning", "B.Ed / Eligibility"],
+    obstacles: "Requires B.Ed or Master's + clearing TET/NET eligibility.",
+    roadmapTemplate: ["Pedagogy & NCERT Mastery", "Core Subject Revision", "Past CTET / NET Papers", "Mock Test Series", "Official Exam Clearance", "KVS / NVS / State Teacher Applications"],
+  },
+  {
+    id: "ui-ux-design", cat: "A", title: "UI/UX & Product Designer",
+    target: "Entry-Level Product Designer (India)", avgTimeMonths: 6, minEducation: "10th_12th",
+    requiredSkills: ["Figma & Prototyping", "User Research", "Wireframing & Design Systems", "Usability Testing", "Visual Hierarchy"],
+    obstacles: "Hiring depends heavily on 2–3 real case studies, not just Dribbble shots.",
+    roadmapTemplate: ["Design Principles & Typography", "Figma Mastery & Components", "User Research & Flows", "Build 2 End-to-End Case Studies", "Publish Portfolio (Behance/Notion)", "Apply for Product Design Roles"],
+  },
+  {
+    id: "cloud-devops", cat: "A", title: "Cloud & DevOps Engineer (AWS / Docker / K8s)",
+    target: "Junior Cloud / DevOps Engineer", avgTimeMonths: 8, minEducation: "bachelors",
+    requiredSkills: ["Linux & Networking", "AWS / Azure / GCP", "Docker & Kubernetes", "CI/CD (GitHub Actions)", "Terraform & Scripting"],
+    obstacles: "Needs live deployed infrastructure projects on GitHub.",
+    roadmapTemplate: ["Linux, Bash & Networking", "Git & CI/CD Pipelines", "Docker Containers & Compose", "AWS Core Services (EC2, S3, IAM)", "Kubernetes & Terraform Basics", "Cloud Certification + Portfolio"],
+  },
+  {
+    id: "law-judiciary", cat: "C", title: "Law & Judiciary (CLAT / LLB / Judicial Services)",
+    target: "NLU Admission / Civil Judge / Corporate Law", avgTimeMonths: 12, minEducation: "10th_12th",
+    requiredSkills: ["Constitutional & Legal Reasoning", "Reading Comprehension", "Current Affairs & GK", "Case Law Analysis", "Legal Drafting"],
+    obstacles: "High reading speed and legal precision required.",
+    roadmapTemplate: ["Legal Reasoning & Constitution", "Daily Editorial & Legal GK", "Bare Acts & Landmark Judgments", "Mock Papers & Answer Writing", "CLAT / State Judiciary Exam", "Internships & Bar Enrollment"],
+  },
+  {
+    id: "core-engineering", cat: "A", title: "Core Engineering (Mechanical / Civil / Electrical)",
+    target: "Graduate Engineer Trainee (GET)", avgTimeMonths: 6, minEducation: "bachelors",
+    requiredSkills: ["AutoCAD / SolidWorks / ETABS", "Core Domain Fundamentals", "Quality & Safety Standards", "Project Estimation", "Technical Interviews"],
+    obstacles: "Core manufacturing/infra firms value CAD/site internships.",
+    roadmapTemplate: ["Core Subject Fundamentals", "Industry CAD / Design Tool", "Industrial Plant / Site Internship", "Technical Project Report", "Aptitude & Technical Prep", "Apply to Core EPC & Manufacturing Firms"],
+  },];
+
 const INITIAL_OPPORTUNITIES = [
   { id: "opp-1", org: "National Career Service (MoLE, Govt. of India)", title: "Junior Software & IT Support Roles", type: "Fresher / Entry-Level", eligibility: "Graduate / Diploma in CS/IT", skills: ["Programming Fundamentals", "SQL"], experience: "0–1 Years", location: "Pan-India", salary: "Officially disclosed per listing", deadline: "Rolling", link: "https://www.ncs.gov.in/", source: "Official Govt Portal", verifiedDate: "2026-12-01", verified: true },
   { id: "opp-2", org: "Staff Selection Commission (SSC)", title: "Combined Graduate Level (CGL) Examination", type: "Government", eligibility: "Bachelor's Degree; Age 18–32", skills: ["Quantitative Aptitude", "Logical Reasoning", "English Comprehension"], experience: "Fresher Eligible", location: "All India", salary: "Pay Level 4 to 8 (7th CPC)", deadline: "Per Official Calendar", link: "https://ssc.gov.in/", source: "Official SSC Portal", verifiedDate: "2026-12-01", verified: true },
@@ -243,7 +286,7 @@ const EXPERIENCE_ITEMS = [
 export default function Home() {
   const [role, setRole] = useState<"candidate" | "employer">("candidate");
   const [activeTab, setActiveTab] = useState("pathways");
-  const [pathways] = useState<Pathway[]>(INITIAL_PATHWAYS);
+  const [pathways, setPathways] = useState<Pathway[]>(INITIAL_PATHWAYS);
   const [catFilter, setCatFilter] = useState("all");
   const [pathSearch, setPathSearch] = useState("");
   const [selectedGoalId, setSelectedGoalId] = useState("ai-engineer");
@@ -388,7 +431,7 @@ export default function Home() {
                 <h1 className="text-2xl font-extrabold text-slate-900">Select Your Destination Pathway</h1>
                 <p className="text-sm text-slate-600 mt-1">Extensible career taxonomy built for India&apos;s youth, graduates, freshers, and global career builders.</p>
               </div>
-              <input value={pathSearch} onChange={(e) => setPathSearch(e.target.value)} type="text" placeholder="Search role, exam, or trade..." className="w-full sm:w-64 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
+              <div className="flex gap-2"><input value={pathSearch} onChange={(e) => setPathSearch(e.target.value)} type="text" placeholder="Search role, exam, or skill..." className="w-full sm:w-64 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" /><button type="button" onClick={() => { const t = pathSearch.trim(); if (!t) { notify("Type a career name in the search box first, then click + Add Custom Path."); return; } const newP: Pathway = { id: "custom-" + Date.now(), cat: catFilter === "all" ? "A" : catFilter, title: t, target: "Custom User Pathway", avgTimeMonths: 6, minEducation: "10th_12th", requiredSkills: ["Core Fundamentals", "Practical Projects", "Interview / Exam Prep"], obstacles: "Custom pathway—validate local eligibility and official requirements.", roadmapTemplate: ["Research Eligibility & Syllabus", "Learn Core Fundamentals", "Build Practical Proof-of-Work", "Mock Practice & Portfolio", "Apply to Verified Openings"] }; setPathways([newP, ...pathways]); setSelectedGoalId(newP.id); setPathSearch(""); notify("Added custom pathway: " + t); }} className="px-3 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl whitespace-nowrap">+ Add Custom Path</button></div>
             </div>
             <div className="flex flex-wrap gap-2">
               {CATEGORIES.map((c) => (
@@ -397,7 +440,7 @@ export default function Home() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {pathways
-                .filter((p) => (catFilter === "all" || p.cat === catFilter) && (!pathSearch || p.title.toLowerCase().includes(pathSearch.toLowerCase())))
+                .filter((p) => (catFilter === "all" || p.cat === catFilter) && (!pathSearch || (p.title.toLowerCase().includes(pathSearch.toLowerCase()) || p.target.toLowerCase().includes(pathSearch.toLowerCase()) || p.requiredSkills.some((s) => s.toLowerCase().includes(pathSearch.toLowerCase())))))
                 .map((p) => (
                   <div key={p.id} className={`bg-white border rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4 ${p.id === selectedGoalId ? "border-indigo-600 ring-2 ring-indigo-100" : "border-slate-200"}`}>
                     <div>
@@ -674,5 +717,6 @@ export default function Home() {
     </div>
   );
 }
+
 
 
