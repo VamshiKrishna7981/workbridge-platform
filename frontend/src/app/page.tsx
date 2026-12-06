@@ -1,7 +1,10 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
+type EduLevel = "10th" | "12th" | "iti_diploma" | "bachelors" | "masters";
 
 type Pathway = {
   id: string;
@@ -9,10 +12,26 @@ type Pathway = {
   title: string;
   target: string;
   avgTimeMonths: number;
-  minEducation: string;
+  minEducation: EduLevel;
   requiredSkills: string[];
   obstacles: string;
   roadmapTemplate: string[];
+};
+
+const EDU_ORDER: Record<EduLevel, number> = {
+  "10th": 1,
+  "12th": 2,
+  iti_diploma: 3,
+  bachelors: 4,
+  masters: 5,
+};
+
+const EDU_LABELS: Record<EduLevel, string> = {
+  "10th": "10th Pass",
+  "12th": "12th / Intermediate",
+  iti_diploma: "ITI / Polytechnic Diploma",
+  bachelors: "Bachelor's Degree",
+  masters: "Master's / PG",
 };
 
 const CATEGORIES = [
@@ -27,251 +46,71 @@ const CATEGORIES = [
 ];
 
 const INITIAL_PATHWAYS: Pathway[] = [
-  {
-    id: "ai-engineer", cat: "A", title: "Artificial Intelligence & ML Engineer",
-    target: "Entry-Level AI/ML Role (India)", avgTimeMonths: 12, minEducation: "bachelors",
-    requiredSkills: ["Python", "Statistics & Linear Algebra", "Machine Learning", "Deep Learning / PyTorch", "SQL", "Git & GitHub", "Model Deployment"],
-    obstacles: "High competition for fresher AI roles; many companies expect strong portfolio projects or internships.",
-    roadmapTemplate: ["Python, NumPy, Pandas & Math Foundations", "SQL, Data Cleaning & Exploratory Analysis", "Core Machine Learning (Scikit-Learn) + 1 End-to-End Project", "Deep Learning (PyTorch) & NLP / LLM Fundamentals", "GitHub Portfolio, FastAPI Deployment & Resume", "Mock Technical Interviews & Verified Applications"],
-  },
-  {
-    id: "software-dev", cat: "A", title: "Software Developer (Full-Stack)",
-    target: "Entry-Level SDE Role (India)", avgTimeMonths: 6, minEducation: "bachelors",
-    requiredSkills: ["Programming Fundamentals", "Data Structures & Algorithms", "HTML/CSS/JavaScript", "Backend APIs", "SQL", "Git & GitHub"],
-    obstacles: "DSA screening rounds and lack of deployed real-world projects.",
-    roadmapTemplate: ["Strengthen Programming Fundamentals", "Learn Data Structures & Algorithms", "Build Practical Full-Stack Projects", "Develop a Clean GitHub Portfolio", "Prepare for Technical Interviews", "Apply for Suitable Entry-Level Vacancies"],
-  },
-  {
-    id: "cybersecurity", cat: "A", title: "Cybersecurity Analyst",
-    target: "SOC Analyst L1 (India)", avgTimeMonths: 9, minEducation: "bachelors",
-    requiredSkills: ["Networking (TCP/IP)", "Linux Administration", "Python", "SIEM & Log Analysis", "OWASP Top 10"],
-    obstacles: "Requires hands-on lab proof (TryHackMe/HackTheBox) for freshers.",
-    roadmapTemplate: ["Computer Networking & TCP/IP Essentials", "Linux Command Line & Shell Scripting", "Web Security & OWASP Top 10", "SIEM Tools & Home Labs", "Security+ / Analyst Prep", "SOC L1 Applications & CTF Portfolio"],
-  },
-  {
-    id: "upsc-cse", cat: "B", title: "UPSC Civil Services (IAS/IPS/IFS)",
-    target: "UPSC CSE Prelims & Mains", avgTimeMonths: 18, minEducation: "bachelors",
-    requiredSkills: ["Indian Polity & Constitution", "Modern History & Geography", "Indian Economy", "Current Affairs Analysis", "Answer Writing", "CSAT Aptitude"],
-    obstacles: "Extremely low selection ratio (<0.2%); requires sustained 12–18 month discipline and backup plan.",
-    roadmapTemplate: ["NCERT Foundation", "Standard Reference Books & Daily News", "Optional Subject Selection", "Mains Answer Writing & Ethics", "Prelims Mock Test Series", "Final Revision & UPSC Form"],
-  },
-  {
-    id: "ssc-banking", cat: "B", title: "SSC CGL & IBPS Banking PO",
-    target: "Central Govt / Public Sector Bank", avgTimeMonths: 9, minEducation: "bachelors",
-    requiredSkills: ["Quantitative Aptitude", "Logical Reasoning", "English Comprehension", "General Awareness", "Speed & Accuracy"],
-    obstacles: "Strict sectional cutoffs and high speed requirements under negative marking.",
-    roadmapTemplate: ["Arithmetic & Quant Basics", "Reasoning & Data Interpretation", "English Grammar & RC", "Banking / Static GK", "Timed Mock Tests", "Official SSC / IBPS Applications"],
-  },
-  {
-    id: "mba-cat", cat: "C", title: "MBA Entrance (CAT / XAT)",
-    target: "Top Indian B-School Admission", avgTimeMonths: 12, minEducation: "bachelors",
-    requiredSkills: ["Quantitative Aptitude", "Data Interpretation & LR", "Verbal Ability & RC", "Profile Building", "GD-PI Communication"],
-    obstacles: "Percentile cutoffs (95–99+ for IIMs) and academic weightage.",
-    roadmapTemplate: ["Diagnostic Mock & Syllabus", "VARC & Quant Fundamentals", "DILR Set Solving", "Weekly Full Mocks", "CAT & XAT Exams", "WAT-GD-PI Prep"],
-  },
-  {
-    id: "tech-startup", cat: "D", title: "Technology Startup Founder",
-    target: "Validated MVP & First Paying Users", avgTimeMonths: 9, minEducation: "10th_12th",
-    requiredSkills: ["Problem Discovery", "MVP Prototyping", "Customer Interviews", "Unit Economics", "Go-To-Market"],
-    obstacles: "Building without customer validation and running out of runway.",
-    roadmapTemplate: ["Interview 20 Target Users", "Define Value & Unit Economics", "Build MVP", "Acquire First 10–50 Users", "Iterate on Retention", "Register Startup India & Pitch"],
-  },
-  {
-    id: "iti-electrician", cat: "E", title: "ITI Electrician & Industrial Technician",
-    target: "Certified Technician / Apprenticeship", avgTimeMonths: 6, minEducation: "10th_12th",
-    requiredSkills: ["Electrical Wiring & Safety", "Circuit Troubleshooting", "Multimeter & Tools", "PLC Basics", "Industrial Safety"],
-    obstacles: "Need NCVT/SCVT certification and practical apprenticeship hours.",
-    roadmapTemplate: ["Electrical Safety & Circuits", "Domestic & Commercial Wiring", "Motors & Troubleshooting", "NCVT Practical Prep", "Apply via NAPS", "Industrial Technician Placement"],
-  },
-  {
-    id: "germany-career", cat: "F", title: "Work in Germany (Opportunity Card / EU Blue Card)",
-    target: "Skilled Employment in Germany", avgTimeMonths: 12, minEducation: "bachelors",
-    requiredSkills: ["Recognized Degree (Anabin)", "German Language (A2/B1)", "English Proficiency", "Domain Technical Skills", "CV (Lebenslauf) Format"],
-    obstacles: "Degree recognition (ZAB/Anabin), German language barrier, and visa timelines.",
-    roadmapTemplate: ["Verify Degree on Anabin", "German A1–B1 Certification", "EU-Standard CV & Portfolio", "Opportunity Card Points Check", "Apply to German Employers", "Visa & Relocation Prep"],
-  },
-  {
-    id: "career-return", cat: "G", title: "Return to Work / Career Switch (Data Analytics)",
-    target: "Junior Data Analyst Role", avgTimeMonths: 6, minEducation: "bachelors",
-    requiredSkills: ["Excel & Spreadsheets", "SQL", "Power BI / Tableau", "Python", "Business Storytelling"],
-    obstacles: "Explaining career gaps and translating past domain experience.",
-    roadmapTemplate: ["Advanced Excel & Metrics", "SQL Querying Mastery", "Power BI / Tableau Dashboards", "2 Analytics Case Studies", "Returnship Applications", "Mock Case Interviews"],
-  },
-  {
-    id: "data-analytics", cat: "A", title: "Data Analyst & Business Intelligence",
-    target: "Entry-Level Data Analyst (India)", avgTimeMonths: 6, minEducation: "bachelors",
-    requiredSkills: ["Excel & Spreadsheets", "SQL", "Power BI / Tableau", "Python", "Statistics"],
-    obstacles: "Portfolio quality matters more than certificates.",
-    roadmapTemplate: ["Excel & Business Metrics", "SQL Joins & Window Functions", "Power BI / Tableau Dashboards", "Python Pandas Cleaning", "2 Case Studies on GitHub", "Apply for Analyst Roles"],
-  },
-  {
-    id: "finance-accounting", cat: "A", title: "Finance, Accounting & Financial Analyst",
-    target: "Financial Analyst / Accounts Executive", avgTimeMonths: 6, minEducation: "bachelors",
-    requiredSkills: ["Financial Accounting", "Tally / ERP", "Excel Modeling", "GST & Taxation", "Financial Statements"],
-    obstacles: "Practical Tally/GST filing experience is often expected.",
-    roadmapTemplate: ["Accounting & Balance Sheet Basics", "Tally Prime & GST Compliance", "Excel Financial Modeling", "Valuation & Ratio Analysis", "Internship / Practical Ledger Project", "Apply to Finance & Audit Firms"],
-  },
-  {
-    id: "sales-marketing", cat: "A", title: "Sales, Growth & Digital Marketing",
-    target: "Digital Marketer / Business Development", avgTimeMonths: 4, minEducation: "10th_12th",
-    requiredSkills: ["SEO & Content", "Meta & Google Ads", "CRM & Lead Generation", "Analytics (GA4)", "Communication"],
-    obstacles: "Employers look for measurable campaign or outreach results.",
-    roadmapTemplate: ["Marketing & Funnel Basics", "SEO, Content & Social Media", "Paid Ads & GA4 Tracking", "Run a Live Mini-Campaign", "Build Case Study Deck", "Apply for Growth / BDE Roles"],
-  },
-  {
-    id: "human-resources", cat: "A", title: "Human Resources & Talent Acquisition",
-    target: "HR Executive / Technical Recruiter", avgTimeMonths: 4, minEducation: "bachelors",
-    requiredSkills: ["Talent Sourcing", "Interview Screening", "HR Operations & Payroll", "Labor Law Basics", "Excel & ATS"],
-    obstacles: "High competition for entry-level generalist roles.",
-    roadmapTemplate: ["Recruitment Lifecycle & Sourcing", "Boolean Search & LinkedIn Recruiting", "HRMS, Payroll & Compliance", "Mock Candidate Screening", "HR Internship / Project", "Apply for HR & TA Roles"],
-  },
-  {
-    id: "management-pm", cat: "A", title: "Management & Product / Operations",
-    target: "Associate Product / Operations Manager", avgTimeMonths: 8, minEducation: "bachelors",
-    requiredSkills: ["Product Thinking", "SQL & Metrics", "Stakeholder Communication", "Agile & Roadmaps", "Problem Solving"],
-    obstacles: "APM roles are competitive; strong product teardowns help.",
-    roadmapTemplate: ["Product & Ops Fundamentals", "User Research & Wireframing", "Metrics, SQL & A/B Testing", "Publish 3 Product Teardowns", "Mock Product Cases", "Apply for APM / Ops Roles"],
-  },
-  {
-    id: "railways-rrb", cat: "B", title: "Railways Recruitment (RRB NTPC / JE)",
-    target: "Indian Railways Technical & Non-Technical", avgTimeMonths: 9, minEducation: "10th_12th",
-    requiredSkills: ["Mathematics", "General Intelligence & Reasoning", "General Science", "General Awareness", "Speed & Accuracy"],
-    obstacles: "Massive applicant volume; CBT speed and accuracy are decisive.",
-    roadmapTemplate: ["NCERT Science & Math Basics", "Reasoning & Arithmetic Drills", "Static GK & Railway Updates", "Previous Year CBT Papers", "Timed Mock Series", "Official RRB Portal Application"],
-  },
-  {
-    id: "defence-cds", cat: "B", title: "Defence Services (NDA / CDS / AFCAT)",
-    target: "Indian Armed Forces Officer Entry", avgTimeMonths: 12, minEducation: "bachelors",
-    requiredSkills: ["Mathematics", "English & GK", "Physical Fitness", "SSB Psychological Tests", "OLQ & Interview"],
-    obstacles: "Clearing both written exam and 5-day SSB interview.",
-    roadmapTemplate: ["Written Exam Syllabus (Math/English/GK)", "Daily Physical & Running Routine", "Current Affairs & Defence GK", "Written Mock Tests", "SSB OIR, PPDT & GTO Prep", "Official UPSC / Join Indian Army Portal"],
-  },
-  {
-    id: "state-govt-psu", cat: "B", title: "State Govt (TSPSC/APPSC) & PSU (GATE)",
-    target: "State Civil Services / Navratna PSU", avgTimeMonths: 12, minEducation: "bachelors",
-    requiredSkills: ["Core Engineering / Subject", "State History & Economy", "General Studies", "Aptitude", "Test Practice"],
-    obstacles: "Irregular exam calendars; keep a parallel skill backup.",
-    roadmapTemplate: ["Map Official State / GATE Syllabus", "Core Subject Mastery", "State-Specific GK & Current Affairs", "Previous Year Question Papers", "Full-Length Test Series", "Official Notification Application"],
-  },
-  {
-    id: "engineering-mtech", cat: "C", title: "Engineering & M.Tech (GATE / Higher Studies)",
-    target: "IIT / NIT M.Tech or Research Admission", avgTimeMonths: 12, minEducation: "bachelors",
-    requiredSkills: ["Engineering Mathematics", "Core CS/ECE/Mech Subjects", "General Aptitude", "Problem Solving", "Research Basics"],
-    obstacles: "Requires high GATE score and consistent conceptual depth.",
-    roadmapTemplate: ["Syllabus & Weightage Audit", "Core Subject Concept Building", "Engineering Math & Aptitude", "25 Years GATE PYQs", "All-India Mock Series", "COAP / CCMT Counselling"],
-  },
-  {
-    id: "medical-neet", cat: "C", title: "Medical Education (NEET UG / PG)",
-    target: "MBBS / MD / Allied Medical Seat", avgTimeMonths: 12, minEducation: "10th_12th",
-    requiredSkills: ["Biology (NCERT Mastery)", "Chemistry", "Physics Numericals", "Clinical Recall", "Exam Stamina"],
-    obstacles: "Extreme cutoff pressure; NCERT line-by-line accuracy required.",
-    roadmapTemplate: ["NCERT Line-by-Line Revision", "Physics & Chemistry Problem Sets", "Chapter-Wise MCQs", "Error Notebook Review", "Full 200-Min Mock Tests", "MCC / State Counselling"],
-  },
-  {
-    id: "intl-education", cat: "C", title: "International Education (MS / MBA Abroad)",
-    target: "Global University Admit + Scholarship", avgTimeMonths: 12, minEducation: "bachelors",
-    requiredSkills: ["IELTS / TOEFL", "GRE / GMAT", "SOP & LORs", "Academic Projects", "Scholarship Research"],
-    obstacles: "Tuition cost and visa timelines; target DAAD/Chevening/Fulbright.",
-    roadmapTemplate: ["Shortlist Countries & Target Universities", "IELTS / TOEFL + GRE/GMAT Prep", "Build Research / Work Portfolio", "Draft SOP & Secure LORs", "Apply Before Priority Deadlines", "Funding & Student Visa"],
-  },
-  {
-    id: "ca-cfa", cat: "C", title: "Professional Qualifications (CA / CMA / CFA)",
-    target: "Chartered Accountant / CFA Charter", avgTimeMonths: 18, minEducation: "10th_12th",
-    requiredSkills: ["Accounting & Audit", "Corporate Law", "Taxation", "Financial Reporting", "Ethics & Valuation"],
-    obstacles: "Low pass rates per level; requires disciplined revision cycles.",
-    roadmapTemplate: ["Register with ICAI / CFA Institute", "Complete Core Modules", "Solve Past Exam Papers", "Articleship / Practical Training", "Mock Exams Under Time Limit", "Final Level Clearance"],
-  },
-  {
-    id: "online-small-biz", cat: "D", title: "Online Business & E-Commerce (D2C / MSME)",
-    target: "Profitable Online Store / Small Business", avgTimeMonths: 6, minEducation: "10th_12th",
-    requiredSkills: ["Product Sourcing", "E-Commerce Setup (ONDC/Shopify)", "Digital Ads", "Unit Economics & GST", "Customer Support"],
-    obstacles: "High return rates (RTO) and ad spend burn without margin control.",
-    roadmapTemplate: ["Niche & Margin Calculation", "Supplier Sourcing & Sample Test", "Launch Store / ONDC / Amazon", "Acquire First 50 Orders", "Optimize Logistics & Retention", "MSME / Udyam & GST Registration"],
-  },
-  {
-    id: "freelancing-pro", cat: "D", title: "Freelancing & Independent Consulting",
-    target: "Consistent Monthly Freelance Income", avgTimeMonths: 4, minEducation: "10th_12th",
-    requiredSkills: ["Core Deliverable Skill", "Portfolio & Case Studies", "Client Outreach", "Pricing & Contracts", "Delivery Quality"],
-    obstacles: "Finding initial clients without reviews.",
-    roadmapTemplate: ["Pick 1 High-Demand Micro-Service", "Build 3 Sample Case Studies", "Set Up Portfolio & LinkedIn", "Send 20 Personalized Pitches/Week", "Deliver First 3 Paid Projects", "Scale Retainers & Referrals"],
-  },
-  {
-    id: "healthcare-support", cat: "E", title: "Healthcare Support & Paramedical Technician",
-    target: "Lab Tech / Nursing Assistant / EMT", avgTimeMonths: 6, minEducation: "10th_12th",
-    requiredSkills: ["Patient Care Basics", "Vital Signs & First Aid", "Lab Diagnostics", "Hygiene & Safety", "Hospital Workflow"],
-    obstacles: "Requires accredited clinical training hours.",
-    roadmapTemplate: ["Anatomy & Patient Care Basics", "NSDC / Paramedical Certification", "Clinical Lab & Equipment Training", "Hospital Internship", "Certification Exam", "Apply to Hospitals & Diagnostics"],
-  },
-  {
-    id: "hospitality-logistics", cat: "E", title: "Hospitality, Supply Chain & Logistics",
-    target: "Hospitality Executive / Warehouse & Ops Lead", avgTimeMonths: 4, minEducation: "10th_12th",
-    requiredSkills: ["Inventory & WMS", "Customer Service", "Safety & Dispatch", "Excel & Tracking", "Team Coordination"],
-    obstacles: "Shift-based schedules; growth depends on ops efficiency.",
-    roadmapTemplate: ["Operations & Service Basics", "Inventory / Hospitality Software", "Skill India / Sector Certification", "On-the-Job Apprenticeship", "Build Supervisor Skills", "Apply to Logistics & Hotel Chains"],
-  },
-  {
-    id: "intl-overseas-jobs", cat: "F", title: "Overseas Employment (UK / UAE / Singapore / Canada)",
-    target: "Verified Work Visa & Global Role", avgTimeMonths: 9, minEducation: "bachelors",
-    requiredSkills: ["In-Demand Technical/Trade Skill", "English (IELTS)", "Global Resume Format", "Credential Verification", "Visa Compliance"],
-    obstacles: "Beware of fake recruitment agents; use only official eMigrate & employer portals.",
-    roadmapTemplate: ["Check Official Country Shortage Lists", "Verify Credentials & Passport", "IELTS / Language Qualification", "Apply Directly to Licensed Employers", "Verify Job Offer on eMigrate", "Work Visa & Relocation"],
-  },
-  {
-    id: "career-switch-promotion", cat: "G", title: "Career Switch & Leadership Promotion",
-    target: "Role Transition or Senior Promotion", avgTimeMonths: 6, minEducation: "bachelors",
-    requiredSkills: ["Transferable Domain Skills", "New Target Skillset", "Quantified Impact Resume", "System / Strategy Thinking", "Executive Communication"],
-    obstacles: "Translating old experience into the new role's vocabulary.",
-    roadmapTemplate: ["Audit Transferable Strengths", "Close Top 3 Target Skill Gaps", "Build 1 Cross-Functional Project", "Rewrite Resume Around Outcomes", "Internal Mobility / Network Outreach", "Target Interviews"],
-  },];
+  // A. PRIVATE-SECTOR
+  { id: "software-dev", cat: "A", title: "Software Developer (Full-Stack)", target: "SDE / Web / App Engineer", avgTimeMonths: 6, minEducation: "bachelors", requiredSkills: ["Programming Fundamentals", "Data Structures & Algorithms", "HTML/CSS/JavaScript", "Backend APIs", "SQL", "Git & GitHub"], obstacles: "DSA screening rounds and lack of deployed projects.", roadmapTemplate: ["Programming Fundamentals", "Data Structures & Algorithms", "Build Full-Stack Projects", "GitHub Portfolio", "Technical Interviews", "Entry-Level Applications"] },
+  { id: "ai-engineer", cat: "A", title: "Artificial Intelligence & ML Engineer", target: "AI / ML / GenAI Engineer", avgTimeMonths: 12, minEducation: "bachelors", requiredSkills: ["Python", "Statistics & Linear Algebra", "Machine Learning", "Deep Learning / PyTorch", "SQL", "Git & GitHub", "Model Deployment"], obstacles: "High competition for fresher AI roles; strong portfolio needed.", roadmapTemplate: ["Python & Math Foundations", "SQL & Data Analysis", "Core ML + Project", "Deep Learning & LLMs", "GitHub & Deployment", "Mock Interviews & Apply"] },
+  { id: "data-analytics", cat: "A", title: "Data Analyst & Business Intelligence", target: "Data Analyst / BI Developer", avgTimeMonths: 6, minEducation: "bachelors", requiredSkills: ["Excel & Spreadsheets", "SQL", "Power BI / Tableau", "Python", "Statistics"], obstacles: "Portfolio quality matters more than certificates.", roadmapTemplate: ["Excel & Metrics", "SQL Mastery", "Power BI / Tableau", "Python Pandas", "2 Case Studies", "Apply for Analyst Roles"] },
+  { id: "cybersecurity", cat: "A", title: "Cybersecurity & SOC Analyst", target: "SOC Analyst L1 / AppSec", avgTimeMonths: 9, minEducation: "bachelors", requiredSkills: ["Networking (TCP/IP)", "Linux Administration", "Python", "SIEM & Log Analysis", "OWASP Top 10"], obstacles: "Requires hands-on lab proof (TryHackMe/CTF).", roadmapTemplate: ["Networking Essentials", "Linux & Scripting", "OWASP Top 10", "SIEM & Home Labs", "Security+ Prep", "SOC L1 Applications"] },
+  { id: "cloud-devops", cat: "A", title: "Cloud & DevOps Engineer", target: "AWS / Azure / Kubernetes Engineer", avgTimeMonths: 8, minEducation: "bachelors", requiredSkills: ["Linux & Networking", "AWS / Azure / GCP", "Docker & Kubernetes", "CI/CD Pipelines", "Terraform"], obstacles: "Needs live deployed cloud infrastructure demos.", roadmapTemplate: ["Linux & Networking", "Git & CI/CD", "Docker Containers", "AWS Core Services", "Kubernetes & Terraform", "Cloud Certification"] },
+  { id: "ui-ux-design", cat: "A", title: "UI/UX & Product Designer", target: "Product / UX Designer", avgTimeMonths: 6, minEducation: "12th", requiredSkills: ["Figma & Prototyping", "User Research", "Wireframing", "Usability Testing", "Visual Hierarchy"], obstacles: "Hiring depends on 2–3 real UX case studies.", roadmapTemplate: ["Design Principles", "Figma Mastery", "User Research", "2 End-to-End Case Studies", "Portfolio Publishing", "Design Applications"] },
+  { id: "core-engineering", cat: "A", title: "Core Engineering (Mechanical / Civil / Electrical)", target: "Graduate Engineer Trainee (GET)", avgTimeMonths: 6, minEducation: "bachelors", requiredSkills: ["AutoCAD / SolidWorks / ETABS", "Core Domain Fundamentals", "Quality & Safety", "Project Estimation", "Technical Interviews"], obstacles: "Core firms value CAD & plant/site internships.", roadmapTemplate: ["Core Fundamentals", "CAD / Design Software", "Site / Plant Internship", "Project Report", "Technical Prep", "EPC & Mfg Applications"] },
+  { id: "finance-accounting", cat: "A", title: "Finance, Accounting & Financial Analyst", target: "Accounts / Financial Analyst", avgTimeMonths: 6, minEducation: "bachelors", requiredSkills: ["Financial Accounting", "Tally / ERP", "Excel Modeling", "GST & Taxation", "Financial Statements"], obstacles: "Practical Tally/GST filing experience is expected.", roadmapTemplate: ["Accounting Basics", "Tally Prime & GST", "Excel Modeling", "Ratio Analysis", "Ledger Internship", "Finance Firm Applications"] },
+  { id: "private-banking", cat: "A", title: "Private Banking, Wealth & FinTech Operations", target: "Relationship / Credit / FinTech Ops", avgTimeMonths: 4, minEducation: "bachelors", requiredSkills: ["Banking Products & KYC", "Credit Analysis", "Excel & CRM", "Sales & Advisory", "Regulatory Compliance"], obstacles: "Target-driven roles require strong communication.", roadmapTemplate: ["Banking & KYC Basics", "NISM / FinTech Cert", "Credit & Risk Basics", "Mock Client Pitch", "Interview Prep", "Private Bank Applications"] },
+  { id: "sales-marketing", cat: "A", title: "Sales, Growth & Digital Marketing", target: "Digital Marketer / BDE", avgTimeMonths: 4, minEducation: "12th", requiredSkills: ["SEO & Content", "Meta & Google Ads", "CRM & Lead Gen", "GA4 Analytics", "Communication"], obstacles: "Employers look for measurable campaign results.", roadmapTemplate: ["Funnel Basics", "SEO & Content", "Paid Ads & GA4", "Live Mini-Campaign", "Case Study Deck", "Growth Role Applications"] },
+  { id: "human-resources", cat: "A", title: "Human Resources & Talent Acquisition", target: "HR Executive / Recruiter", avgTimeMonths: 4, minEducation: "bachelors", requiredSkills: ["Talent Sourcing", "Interview Screening", "HR Ops & Payroll", "Labor Law Basics", "Excel & ATS"], obstacles: "High competition for entry-level HR roles.", roadmapTemplate: ["Recruitment Lifecycle", "Boolean & LinkedIn Sourcing", "Payroll & Compliance", "Mock Screening", "HR Internship", "TA Role Applications"] },
+  { id: "management-pm", cat: "A", title: "Product & Operations Management", target: "APM / Business Operations", avgTimeMonths: 8, minEducation: "bachelors", requiredSkills: ["Product Thinking", "SQL & Metrics", "Stakeholder Communication", "Agile & Roadmaps", "Problem Solving"], obstacles: "APM roles are competitive; teardowns help.", roadmapTemplate: ["Product & Ops Basics", "User Research", "Metrics & SQL", "3 Product Teardowns", "Mock Cases", "APM Applications"] },
+  { id: "pharma-biotech", cat: "A", title: "Pharma, Clinical Research & Biotech", target: "QA/QC / Clinical Research Associate", avgTimeMonths: 6, minEducation: "bachelors", requiredSkills: ["GMP / GLP Standards", "Clinical Trials (ICH-GCP)", "Lab Instrumentation", "Pharmacovigilance", "Documentation"], obstacles: "Requires strict regulatory & lab accuracy.", roadmapTemplate: ["Pharma & GCP Basics", "QA/QC Documentation", "Lab Instrument Training", "Internship / Certification", "Technical Prep", "Pharma Co. Applications"] },
+  { id: "media-journalism", cat: "A", title: "Media, Journalism, Video & Content Creation", target: "Content Strategist / Video Producer", avgTimeMonths: 4, minEducation: "12th", requiredSkills: ["Storytelling & Copywriting", "Video Editing (Premiere/CapCut)", "Research & Fact-Checking", "Social Media Growth", "Portfolio"], obstacles: "Standing out requires consistent published work.", roadmapTemplate: ["Writing & Storytelling", "Video / Audio Editing", "Publish 10 Pieces", "Audience Analytics", "Creator Portfolio", "Media & Agency Roles"] },
 
-  {
-    id: "police-si", cat: "B", title: "Police Sub-Inspector (SI) & State Uniformed Services",
-    target: "State Police SI / Constable / CAPF", avgTimeMonths: 9, minEducation: "bachelors",
-    requiredSkills: ["General Studies", "Reasoning & Arithmetic", "State GK & Law", "Physical Endurance (PET/PST)", "Hindi / Regional Language"],
-    obstacles: "Requires clearing both CBT written exam and physical efficiency tests.",
-    roadmapTemplate: ["Written Exam Syllabus & State GK", "Arithmetic & Reasoning Practice", "Daily Running & Physical Endurance", "Previous Year SI Papers", "Full Timed Mock Tests", "Official State Police Recruitment Form"],
-  },
-  {
-    id: "teaching-tet", cat: "B", title: "Teaching & Academia (CTET / State TET / UGC-NET)",
-    target: "Govt School Teacher / Assistant Professor", avgTimeMonths: 8, minEducation: "bachelors",
-    requiredSkills: ["Child Development & Pedagogy", "Subject Mastery", "Teaching Aptitude", "Research & Reasoning", "B.Ed / Eligibility"],
-    obstacles: "Requires B.Ed or Master's + clearing TET/NET eligibility.",
-    roadmapTemplate: ["Pedagogy & NCERT Mastery", "Core Subject Revision", "Past CTET / NET Papers", "Mock Test Series", "Official Exam Clearance", "KVS / NVS / State Teacher Applications"],
-  },
-  {
-    id: "ui-ux-design", cat: "A", title: "UI/UX & Product Designer",
-    target: "Entry-Level Product Designer (India)", avgTimeMonths: 6, minEducation: "10th_12th",
-    requiredSkills: ["Figma & Prototyping", "User Research", "Wireframing & Design Systems", "Usability Testing", "Visual Hierarchy"],
-    obstacles: "Hiring depends heavily on 2–3 real case studies, not just Dribbble shots.",
-    roadmapTemplate: ["Design Principles & Typography", "Figma Mastery & Components", "User Research & Flows", "Build 2 End-to-End Case Studies", "Publish Portfolio (Behance/Notion)", "Apply for Product Design Roles"],
-  },
-  {
-    id: "cloud-devops", cat: "A", title: "Cloud & DevOps Engineer (AWS / Docker / K8s)",
-    target: "Junior Cloud / DevOps Engineer", avgTimeMonths: 8, minEducation: "bachelors",
-    requiredSkills: ["Linux & Networking", "AWS / Azure / GCP", "Docker & Kubernetes", "CI/CD (GitHub Actions)", "Terraform & Scripting"],
-    obstacles: "Needs live deployed infrastructure projects on GitHub.",
-    roadmapTemplate: ["Linux, Bash & Networking", "Git & CI/CD Pipelines", "Docker Containers & Compose", "AWS Core Services (EC2, S3, IAM)", "Kubernetes & Terraform Basics", "Cloud Certification + Portfolio"],
-  },
-  {
-    id: "law-judiciary", cat: "C", title: "Law & Judiciary (CLAT / LLB / Judicial Services)",
-    target: "NLU Admission / Civil Judge / Corporate Law", avgTimeMonths: 12, minEducation: "10th_12th",
-    requiredSkills: ["Constitutional & Legal Reasoning", "Reading Comprehension", "Current Affairs & GK", "Case Law Analysis", "Legal Drafting"],
-    obstacles: "High reading speed and legal precision required.",
-    roadmapTemplate: ["Legal Reasoning & Constitution", "Daily Editorial & Legal GK", "Bare Acts & Landmark Judgments", "Mock Papers & Answer Writing", "CLAT / State Judiciary Exam", "Internships & Bar Enrollment"],
-  },
-  {
-    id: "core-engineering", cat: "A", title: "Core Engineering (Mechanical / Civil / Electrical)",
-    target: "Graduate Engineer Trainee (GET)", avgTimeMonths: 6, minEducation: "bachelors",
-    requiredSkills: ["AutoCAD / SolidWorks / ETABS", "Core Domain Fundamentals", "Quality & Safety Standards", "Project Estimation", "Technical Interviews"],
-    obstacles: "Core manufacturing/infra firms value CAD/site internships.",
-    roadmapTemplate: ["Core Subject Fundamentals", "Industry CAD / Design Tool", "Industrial Plant / Site Internship", "Technical Project Report", "Aptitude & Technical Prep", "Apply to Core EPC & Manufacturing Firms"],
-  },];
+  // B. GOVERNMENT
+  { id: "upsc-cse", cat: "B", title: "UPSC Civil Services (IAS / IPS / IFS)", target: "Central Civil Services", avgTimeMonths: 18, minEducation: "bachelors", requiredSkills: ["Indian Polity", "History & Geography", "Indian Economy", "Current Affairs", "Answer Writing", "CSAT"], obstacles: "Low selection ratio (<0.2%); keep a backup plan.", roadmapTemplate: ["NCERT Foundation", "Standard Books", "Optional Subject", "Mains Answer Writing", "Prelims Mocks", "UPSC Official Form"] },
+  { id: "ssc-cgl", cat: "B", title: "SSC CGL / CHSL & Central Ministries", target: "Inspector / ASO / Tax Assistant", avgTimeMonths: 9, minEducation: "12th", requiredSkills: ["Quantitative Aptitude", "Logical Reasoning", "English Comprehension", "General Awareness", "Typing / Speed"], obstacles: "Strict cutoffs under negative marking.", roadmapTemplate: ["Arithmetic & Quant", "Reasoning Puzzles", "English Grammar", "Static GK", "Timed Mocks", "SSC Portal Application"] },
+  { id: "banking-ibps", cat: "B", title: "Public Sector Banking (IBPS / SBI PO & Clerk)", target: "Probationary Officer / Clerk", avgTimeMonths: 8, minEducation: "bachelors", requiredSkills: ["Quant & DI", "Reasoning Ability", "English Language", "Banking Awareness", "Speed & Accuracy"], obstacles: "Sectional cutoffs and high speed needed.", roadmapTemplate: ["Quant & DI Basics", "Puzzles & Seating", "English RC", "Banking & Financial GK", "Prelims + Mains Mocks", "IBPS / SBI Form"] },
+  { id: "railways-rrb", cat: "B", title: "Indian Railways (RRB NTPC / JE / Group D)", target: "Station Master / JE / Technician", avgTimeMonths: 9, minEducation: "10th", requiredSkills: ["Mathematics", "Reasoning", "General Science", "General Awareness", "CBT Speed"], obstacles: "Massive applicant volume.", roadmapTemplate: ["NCERT Science & Math", "Reasoning Drills", "Railway & Static GK", "Previous Year CBTs", "Timed Mock Series", "Official RRB Form"] },
+  { id: "defence-cds", cat: "B", title: "Defence Services (NDA / CDS / AFCAT / Agniveer)", target: "Armed Forces Officer / Soldier", avgTimeMonths: 12, minEducation: "10th", requiredSkills: ["Mathematics", "English & GK", "Physical Fitness", "SSB Psychology", "Leadership"], obstacles: "Written + Physical + 5-day SSB.", roadmapTemplate: ["Written Syllabus", "Daily Physical Training", "Defence GK", "Mock Tests", "SSB Prep", "Official Defence Portal"] },
+  { id: "police-si", cat: "B", title: "Police Sub-Inspector (SI) & Constable / CAPF", target: "State Police SI / CAPF", avgTimeMonths: 9, minEducation: "12th", requiredSkills: ["General Studies", "Reasoning & Arithmetic", "State GK & Law", "Physical Endurance (PET/PST)", "Regional Language"], obstacles: "Written + Physical Endurance Test.", roadmapTemplate: ["Written & State GK", "Arithmetic & Reasoning", "Running & Physical", "Past SI Papers", "Full Mocks", "State Police Portal"] },
+  { id: "state-govt-psu", cat: "B", title: "State PSC (TSPSC / APPSC) & Navratna PSU (GATE)", target: "State Officer / PSU Engineer", avgTimeMonths: 12, minEducation: "bachelors", requiredSkills: ["Core Subject / Engineering", "State History & Economy", "General Studies", "Aptitude", "Test Practice"], obstacles: "Irregular exam calendars.", roadmapTemplate: ["Map Official Syllabus", "Core Subject", "State GK", "PYQs", "Test Series", "Official Notification"] },
+  { id: "teaching-tet", cat: "B", title: "Teaching & Academia (CTET / State TET / UGC-NET)", target: "Govt Teacher / Assistant Professor", avgTimeMonths: 8, minEducation: "bachelors", requiredSkills: ["Pedagogy", "Subject Mastery", "Teaching Aptitude", "Research & Reasoning", "B.Ed / PG"], obstacles: "Requires B.Ed or PG + TET/NET.", roadmapTemplate: ["Pedagogy & NCERT", "Subject Revision", "Past TET/NET Papers", "Mock Tests", "Exam Clearance", "KVS/NVS/State Apply"] },
+
+  // C. EDUCATION
+  { id: "engineering-gate", cat: "C", title: "Engineering & M.Tech (JEE / GATE)", target: "IIT / NIT / IIIT Seat", avgTimeMonths: 12, minEducation: "12th", requiredSkills: ["Mathematics", "Physics / Core CS-ECE-Mech", "General Aptitude", "Problem Solving", "Mock Accuracy"], obstacles: "Requires high percentile & conceptual depth.", roadmapTemplate: ["Syllabus Audit", "Core Concepts", "Math & Aptitude", "25 Yrs PYQs", "All-India Mocks", "Counselling"] },
+  { id: "medical-neet", cat: "C", title: "Medical & Allied Health (NEET UG / PG)", target: "MBBS / BDS / MD / BPT Seat", avgTimeMonths: 12, minEducation: "12th", requiredSkills: ["Biology (NCERT)", "Chemistry", "Physics Numericals", "Clinical Recall", "Exam Stamina"], obstacles: "Extreme cutoff pressure.", roadmapTemplate: ["NCERT Mastery", "Physics/Chem Problems", "Chapter MCQs", "Error Notebook", "200-Min Mocks", "MCC Counselling"] },
+  { id: "mba-cat", cat: "C", title: "MBA Entrance (CAT / XAT / GMAT)", target: "Top B-School Admission", avgTimeMonths: 12, minEducation: "bachelors", requiredSkills: ["Quantitative Aptitude", "DILR", "Verbal Ability & RC", "Profile Building", "GD-PI"], obstacles: "95–99+ percentile cutoffs.", roadmapTemplate: ["Diagnostic Mock", "VARC & Quant", "DILR Sets", "Weekly Full Mocks", "CAT/XAT Exam", "WAT-GD-PI"] },
+  { id: "law-judiciary", cat: "C", title: "Law & Judiciary (CLAT / LLB / Civil Judge)", target: "NLU / Corporate Law / Judiciary", avgTimeMonths: 12, minEducation: "12th", requiredSkills: ["Legal Reasoning", "Reading Comprehension", "Current Affairs", "Bare Acts", "Legal Drafting"], obstacles: "High reading speed & precision.", roadmapTemplate: ["Legal Reasoning", "Daily Legal GK", "Bare Acts & Cases", "Mock Papers", "CLAT / Judiciary Exam", "Internships"] },
+  { id: "ca-cfa", cat: "C", title: "Professional Finance (CA / CMA / CS / CFA)", target: "Chartered Accountant / CFA", avgTimeMonths: 18, minEducation: "12th", requiredSkills: ["Accounting & Audit", "Corporate Law", "Taxation", "Financial Reporting", "Ethics"], obstacles: "Low pass rates per level.", roadmapTemplate: ["Register ICAI/CFA", "Core Modules", "Past Papers", "Articleship", "Timed Mocks", "Final Clearance"] },
+  { id: "intl-education", cat: "C", title: "International Education (MS / MBA / PhD Abroad)", target: "Global University Admit + Aid", avgTimeMonths: 12, minEducation: "bachelors", requiredSkills: ["IELTS / TOEFL", "GRE / GMAT", "SOP & LORs", "Projects / Research", "Scholarships"], obstacles: "Funding & visa timelines.", roadmapTemplate: ["Shortlist Countries", "IELTS + GRE", "Portfolio/Research", "SOP & LORs", "Priority Deadlines", "Student Visa"] },
+
+  // D. ENTREPRENEURSHIP
+  { id: "tech-startup", cat: "D", title: "Technology Startup Founder", target: "Validated MVP & Paying Users", avgTimeMonths: 9, minEducation: "10th", requiredSkills: ["Problem Discovery", "MVP Prototyping", "Customer Interviews", "Unit Economics", "Go-To-Market"], obstacles: "Building without customer validation.", roadmapTemplate: ["Interview 20 Users", "Unit Economics", "Build MVP", "First 10–50 Users", "Iterate Retention", "Startup India & Pitch"] },
+  { id: "online-small-biz", cat: "D", title: "Online Business & E-Commerce (D2C / ONDC)", target: "Profitable Online Store", avgTimeMonths: 6, minEducation: "10th", requiredSkills: ["Product Sourcing", "E-Commerce Setup", "Digital Ads", "Unit Economics & GST", "Customer Support"], obstacles: "RTO returns and ad burn.", roadmapTemplate: ["Margin Math", "Supplier Sourcing", "Launch Store/ONDC", "First 50 Orders", "Optimize Logistics", "Udyam & GST"] },
+  { id: "small-business-msme", cat: "D", title: "Small Business, Retail & Local MSME", target: "Sustainable Local Enterprise", avgTimeMonths: 6, minEducation: "10th", requiredSkills: ["Local Demand Study", "Bookkeeping & Cashflow", "Vendor Negotiation", "Customer Service", "MUDRA / MSME Schemes"], obstacles: "Working capital mismanagement.", roadmapTemplate: ["Market & Location Study", "Cost & Cashflow Plan", "Udyam Registration", "Pilot Launch", "Repeat Customers", "Scale Operations"] },
+  { id: "freelancing-pro", cat: "D", title: "Freelancing & Independent Consulting", target: "Consistent Monthly Income", avgTimeMonths: 4, minEducation: "10th", requiredSkills: ["Core Skill", "Portfolio", "Client Outreach", "Pricing & Contracts", "Delivery"], obstacles: "Getting first 3 client reviews.", roadmapTemplate: ["Pick 1 Micro-Service", "3 Sample Studies", "Portfolio Setup", "20 Pitches/Week", "First 3 Clients", "Scale Retainers"] },
+
+  // E. SKILL-BASED
+  { id: "iti-electrician", cat: "E", title: "ITI Electrician & Solar Technician", target: "Certified Electrician / Solar Installer", avgTimeMonths: 6, minEducation: "10th", requiredSkills: ["Electrical Wiring & Safety", "Circuit Troubleshooting", "Multimeter & Tools", "Solar PV Basics", "Industrial Safety"], obstacles: "Needs NCVT/SCVT + apprenticeship.", roadmapTemplate: ["Electrical Safety", "Wiring Practice", "Motors & Solar PV", "NCVT Prep", "Apply via NAPS", "Technician Placement"] },
+  { id: "auto-ev-tech", cat: "E", title: "Automotive & Electric Vehicle (EV) Technician", target: "EV / Auto Service Specialist", avgTimeMonths: 6, minEducation: "10th", requiredSkills: ["Vehicle Diagnostics", "EV Battery & BMS Safety", "Mechanical Repair", "Wiring Diagrams", "Service Tools"], obstacles: "EV high-voltage safety certification required.", roadmapTemplate: ["Auto Fundamentals", "EV Battery & Motor Systems", "Diagnostic Scanners", "Workshop Apprenticeship", "OEM Certification", "Service Center Placement"] },
+  { id: "cnc-fitter-welder", cat: "E", title: "CNC Machinist, Fitter & Industrial Welder", target: "Manufacturing Plant Technician", avgTimeMonths: 6, minEducation: "10th", requiredSkills: ["Blueprint Reading", "CNC G-Code / Lathe", "MIG/TIG Welding", "Precision Measurement", "Shop Safety"], obstacles: "Practical machine hours needed.", roadmapTemplate: ["Measurements & Drawings", "Machine Operation", "Safety Standards", "ITI / NSDC Practical", "NAPS Apprenticeship", "Plant Placement"] },
+  { id: "healthcare-support", cat: "E", title: "Healthcare Support, Nursing Asst & Lab Tech", target: "Hospital / Diagnostic Technician", avgTimeMonths: 6, minEducation: "10th", requiredSkills: ["Patient Care", "Vitals & First Aid", "Lab Diagnostics", "Hygiene & Safety", "Hospital Workflow"], obstacles: "Accredited clinical hours required.", roadmapTemplate: ["Anatomy Basics", "NSDC Certification", "Lab Equipment", "Hospital Internship", "Cert Exam", "Hospital Applications"] },
+  { id: "hospitality-culinary", cat: "E", title: "Hospitality, Culinary Arts & Tourism", target: "Chef / Hotel Operations Executive", avgTimeMonths: 6, minEducation: "10th", requiredSkills: ["Food Safety & Hygiene", "Culinary / Front Office", "Guest Experience", "Inventory Control", "Communication"], obstacles: "Shift hours; growth via hotel brands.", roadmapTemplate: ["Hospitality Basics", "Culinary / Front Office", "Food Safety Cert", "Hotel Apprenticeship", "Portfolio / Trials", "Hotel Chain Placement"] },
+  { id: "logistics-supply", cat: "E", title: "Supply Chain, Warehouse & Commercial Logistics", target: "Warehouse / Fleet / Ops Coordinator", avgTimeMonths: 4, minEducation: "10th", requiredSkills: ["Inventory & WMS", "Dispatch & Safety", "Excel & Tracking", "Commercial Licensing", "Team Coordination"], obstacles: "Operational accuracy under deadlines.", roadmapTemplate: ["Logistics Basics", "WMS & Barcode Systems", "Safety Compliance", "Hub Internship", "Supervisor Prep", "Logistics Co. Apply"] },
+
+  // F. INTERNATIONAL
+  { id: "germany-career", cat: "F", title: "Work in Germany (Opportunity Card / EU Blue Card)", target: "Skilled Employment in Germany", avgTimeMonths: 12, minEducation: "bachelors", requiredSkills: ["Recognized Degree (Anabin)", "German (A2/B1)", "English Proficiency", "Domain Skills", "Lebenslauf CV"], obstacles: "Anabin recognition & German language.", roadmapTemplate: ["Check Anabin", "German A1–B1", "German CV", "Points Check", "Apply to Employers", "Visa Prep"] },
+  { id: "uk-canada-aus", cat: "F", title: "Skilled Migration (UK / Canada / Australia)", target: "Work Visa / PR Pathway", avgTimeMonths: 12, minEducation: "bachelors", requiredSkills: ["IELTS (7.0+)", "ECA Credential Assessment", "In-Demand Occupation", "Work Experience", "Global Resume"], obstacles: "High CRS/points cutoffs & visa fees.", roadmapTemplate: ["Check Shortage List", "IELTS Prep", "ECA Assessment", "Express Entry / Visa", "Employer Sponsorship", "Relocation"] },
+  { id: "gulf-uae-jobs", cat: "F", title: "Gulf / UAE / Saudi Technical & Corporate Careers", target: "Verified Overseas Employment", avgTimeMonths: 6, minEducation: "iti_diploma", requiredSkills: ["Trade / Corporate Skill", "English Communication", "Document Attestation", "Safety Certs (NEBOSH/OSHA)", "eMigrate Verification"], obstacles: "Avoid unverified agents; verify via eMigrate.", roadmapTemplate: ["Skill & Safety Cert", "MEA Attestation", "Global CV", "Apply Licensed Agencies", "Verify on eMigrate", "Visa & Mobilization"] },
+  { id: "singapore-japan", cat: "F", title: "Asia-Pacific Careers (Singapore / Japan SSW)", target: "Tech / Nursing / Skilled Worker", avgTimeMonths: 9, minEducation: "iti_diploma", requiredSkills: ["JLPT N4/N3 (Japan) or English", "Technical / Caregiving Skill", "Cultural Readiness", "Skill Test", "Employer Sponsorship"], obstacles: "Language certification (JLPT) takes 6+ months.", roadmapTemplate: ["Choose Country Track", "Language Prep", "Skill Evaluation Test", "Apply Verified TITP/SSW", "Contract Review", "Visa Processing"] },
+
+  // G. CAREER TRANSFORMATION
+  { id: "career-return", cat: "G", title: "Return to Work After Career Break (Returnship)", target: "Re-entry into Tech / Ops / Finance", avgTimeMonths: 6, minEducation: "bachelors", requiredSkills: ["Refreshed Core Tools", "SQL / Excel", "2 Recent Projects", "Gap Framing", "Mock Interviews"], obstacles: "Explaining career breaks with confidence.", roadmapTemplate: ["Refresh Core Tools", "Build 2 Recent Projects", "Update Resume & LinkedIn", "Target Returnship Programs", "Mock Interviews", "Apply"] },
+  { id: "career-switch-promo", cat: "G", title: "Career Switch & Leadership Promotion", target: "Role Transition / Senior Role", avgTimeMonths: 6, minEducation: "bachelors", requiredSkills: ["Transferable Skills", "Target Role Skillset", "Quantified Resume", "System Thinking", "Executive Communication"], obstacles: "Translating past work into new domain.", roadmapTemplate: ["Audit Strengths", "Close Top 3 Gaps", "1 Cross-Functional Project", "Outcome Resume", "Internal / Network Outreach", "Target Interviews"] },
+  { id: "agritech-rural", cat: "G", title: "Modern Agriculture, Agri-Tech & Rural Enterprise", target: "Agri-Business / FPO / Drone Tech", avgTimeMonths: 6, minEducation: "10th", requiredSkills: ["Crop & Soil Tech", "Agri-Supply Chain", "FPO / Subsidy Schemes", "Drone / Precision Farming", "Record Keeping"], obstacles: "Seasonal cashflow & market linkage.", roadmapTemplate: ["Agri-Tech / FPO Training", "KVK / Govt Scheme Check", "Pilot Plot / Drone Cert", "Market Linkage", "NABARD / Bank Plan", "Scale Enterprise"] },
+];
 
 const INITIAL_OPPORTUNITIES = [
   { id: "opp-1", org: "National Career Service (MoLE, Govt. of India)", title: "Junior Software & IT Support Roles", type: "Fresher / Entry-Level", eligibility: "Graduate / Diploma in CS/IT", skills: ["Programming Fundamentals", "SQL"], experience: "0–1 Years", location: "Pan-India", salary: "Officially disclosed per listing", deadline: "Rolling", link: "https://www.ncs.gov.in/", source: "Official Govt Portal", verifiedDate: "2026-12-01", verified: true },
   { id: "opp-2", org: "Staff Selection Commission (SSC)", title: "Combined Graduate Level (CGL) Examination", type: "Government", eligibility: "Bachelor's Degree; Age 18–32", skills: ["Quantitative Aptitude", "Logical Reasoning", "English Comprehension"], experience: "Fresher Eligible", location: "All India", salary: "Pay Level 4 to 8 (7th CPC)", deadline: "Per Official Calendar", link: "https://ssc.gov.in/", source: "Official SSC Portal", verifiedDate: "2026-12-01", verified: true },
   { id: "opp-3", org: "National Apprenticeship Promotion Scheme (NAPS)", title: "Electrician & Industrial Maintenance Apprenticeships", type: "Skill-Based", eligibility: "10th Pass + ITI (NCVT/SCVT)", skills: ["Electrical Wiring & Safety", "Circuit Troubleshooting"], experience: "Fresher Eligible", location: "Hyderabad, Pune, Chennai", salary: "Stipend per Apprenticeship Act", deadline: "Rolling", link: "https://www.apprenticeshipindia.gov.in/", source: "Official Skill India Portal", verifiedDate: "2026-12-01", verified: true },
-  { id: "opp-4", org: "Make it in Germany (Federal Portal)", title: "Opportunity Card (Chancenkarte)", type: "International", eligibility: "Recognized Degree + Language", skills: ["Recognized Degree (Anabin)", "German Language (A2/B1)"], experience: "Points-based", location: "Germany", salary: "Market rate upon contract", deadline: "Rolling", link: "https://www.make-it-in-germany.com/", source: "Official German Govt Portal", verifiedDate: "2026-12-01", verified: true },
+  { id: "opp-4", org: "Make it in Germany (Federal Portal)", title: "Opportunity Card (Chancenkarte)", type: "International", eligibility: "Recognized Degree + Language", skills: ["Recognized Degree (Anabin)", "German (A2/B1)"], experience: "Points-based", location: "Germany", salary: "Market rate upon contract", deadline: "Rolling", link: "https://www.make-it-in-germany.com/", source: "Official German Govt Portal", verifiedDate: "2026-12-01", verified: true },
   { id: "opp-5", org: "Aggregator Feed (Third-Party Sample)", title: "Remote Junior Data Analyst (Contract)", type: "Remote / WFH", eligibility: "Any Graduate", skills: ["Excel & Spreadsheets", "SQL"], experience: "0–2 Years", location: "Remote (India)", salary: "Not officially disclosed", deadline: "2026-12-28", link: "https://www.ncs.gov.in/", source: "Third-Party Aggregator", verifiedDate: "2026-11-28", verified: false },
 ];
 
@@ -288,15 +127,13 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState("pathways");
   const [pathways, setPathways] = useState<Pathway[]>(INITIAL_PATHWAYS);
   const [catFilter, setCatFilter] = useState("all");
+  const [qualFilter, setQualFilter] = useState<"all" | EduLevel>("all");
   const [pathSearch, setPathSearch] = useState("");
   const [selectedGoalId, setSelectedGoalId] = useState("ai-engineer");
   const [timeframeMonths, setTimeframeMonths] = useState(12);
-  const [education, setEducation] = useState("bachelors");
-  const [experience, setExperience] = useState(0);
+  const [education, setEducation] = useState<EduLevel>("bachelors");
   const [weeklyHours, setWeeklyHours] = useState(15);
   const [projects, setProjects] = useState(1);
-  const [certs, setCerts] = useState(1);
-  const [location, setLocation] = useState("Hyderabad / Bengaluru, India");
   const [interviewPrep, setInterviewPrep] = useState("basic");
   const [userSkills, setUserSkills] = useState<string[]>(["Python", "SQL", "Git & GitHub"]);
   const [roadmapDone, setRoadmapDone] = useState<Record<string, boolean>>({});
@@ -305,16 +142,35 @@ export default function Home() {
   const [marketVerify, setMarketVerify] = useState("all");
   const [expFilter, setExpFilter] = useState("all");
   const [passportItems, setPassportItems] = useState([{ title: "Titanic Survival Baseline Model", type: "Learning Project", date: "2026-11-18" }]);
-  const [chatMessages, setChatMessages] = useState([{ sender: "bot", text: "Namaste! I am the WORKBRIDGE Career Assistant. Ask why your readiness score is low, what to do today, or how to prepare for government exams or Germany." }]);
+  const [chatMessages, setChatMessages] = useState([{ sender: "bot", text: "Namaste! I am the WORKBRIDGE Career Assistant. Ask why your readiness score is low, what to do today, or how to prepare for government exams or global careers." }]);
   const [chatInput, setChatInput] = useState("");
   const [empVerified, setEmpVerified] = useState(false);
   const [empOrgName, setEmpOrgName] = useState("TechNova Solutions Pvt. Ltd.");
   const [toast, setToast] = useState("");
-  useEffect(() => { fetch(`${API_BASE}/api/opportunities`).then(r => r.json()).then(rows => { if (Array.isArray(rows) && rows.length) setOpportunities(prev => [...rows.map((r: any) => ({ ...r, org: r.source, experience: "0–1 Years", deadline: "Rolling", verifiedDate: "Live DB" })), ...prev]); }).catch(() => {}); }, []);
   const [jobTitle, setJobTitle] = useState("");
   const [jobLoc, setJobLoc] = useState("Hyderabad");
   const [jobSalary, setJobSalary] = useState("");
   const [jobSkills, setJobSkills] = useState("");
+
+  useEffect(() => {
+    fetch(`${API_BASE}/api/opportunities`)
+      .then((r) => r.json())
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length) {
+          setOpportunities((prev) => [
+            ...rows.map((r) => ({
+              ...r,
+              org: r.source,
+              experience: "0–1 Years",
+              deadline: "Rolling",
+              verifiedDate: "Live DB",
+            })),
+            ...prev,
+          ]);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -324,11 +180,10 @@ export default function Home() {
   const activePath = pathways.find((p) => p.id === selectedGoalId) || pathways[0];
   const matchedSkills = activePath.requiredSkills.filter((s) => userSkills.includes(s));
   const missingSkills = activePath.requiredSkills.filter((s) => !userSkills.includes(s));
-  const eduMap: Record<string, number> = { "10th_12th": 1, iti_diploma: 2, bachelors: 3, masters: 4 };
-  const eduMet = (eduMap[education] || 1) >= (eduMap[activePath.minEducation] || 1);
+  const eduMet = EDU_ORDER[education] >= EDU_ORDER[activePath.minEducation];
   const skillScore = Math.round((matchedSkills.length / Math.max(1, activePath.requiredSkills.length)) * 40);
   const eduScore = eduMet ? 15 : 6;
-  const projScore = Math.min(20, projects * 5 + certs * 3 + Math.round(experience * 4));
+  const projScore = Math.min(20, projects * 5 + 3);
   const prepMap: Record<string, number> = { none: 2, basic: 7, moderate: 12, ready: 15 };
   const interviewScore = prepMap[interviewPrep] || 5;
   const timeScore = Math.min(10, Math.round((weeklyHours / 20) * (timeframeMonths / Math.max(1, activePath.avgTimeMonths)) * 8));
@@ -345,19 +200,29 @@ export default function Home() {
     const ql = q.toLowerCase();
     let reply = `Based on your goal (${activePath.title}) and ${readinessTotal}/100 readiness, focus next on ${missingSkills.slice(0, 2).join(" & ") || "mock interviews"}.`;
     if (ql.includes("low") || ql.includes("score") || ql.includes("readiness")) {
-      reply = `Your Readiness Score for ${activePath.title} is ${readinessTotal}/100 (${band}). Missing skills: ${missingSkills.slice(0, 3).join(", ") || "None"}. Complete 1 project in Experience Builder to raise your score.`;
+      reply = `Your Readiness Score for ${activePath.title} is ${readinessTotal}/100 (${band}). Missing skills: ${missingSkills.slice(0, 3).join(", ") || "None"}.`;
     } else if (ql.includes("today") || ql.includes("improve")) {
-      reply = `Today's plan (${weeklyHours} hrs/week): Spend 60 mins on ${missingSkills[0] || "Mock Interviews"}, pick a challenge in Experience Builder, and check off Month 1 in Roadmap.`;
+      reply = `Today's plan (${weeklyHours} hrs/week): Spend 60 mins on ${missingSkills[0] || "Mock Interviews"}, pick a challenge in Experience Builder, and check off Step 1 in Roadmap.`;
     } else if (ql.includes("without experience") || ql.includes("fresher")) {
-      reply = "Replace prior job experience with proof-of-work: 2–3 GitHub projects, completed Experience Builder challenges, and NAPS apprenticeships in Opportunities.";
+      reply = "Replace job experience with proof-of-work: 2–3 GitHub projects, completed Experience Builder challenges, and NAPS apprenticeships.";
     } else if (ql.includes("government") || ql.includes("upsc") || ql.includes("ssc")) {
-      reply = "For Indian Govt exams (UPSC/SSC/IBPS): start with NCERT/Quant basics, track only official portals (upsc.gov.in, ssc.gov.in), and take weekly timed mocks.";
-    } else if (ql.includes("germany")) {
-      reply = "Germany requires degree recognition (Anabin), German A1–B1 (or English for tech), and qualifying for the Opportunity Card or EU Blue Card via make-it-in-germany.com.";
+      reply = "For Indian Govt exams: start with NCERT/Quant basics, track official portals (upsc.gov.in, ssc.gov.in), and take weekly timed mocks.";
     }
     setChatMessages((prev) => [...prev, { sender: "user", text: q }, { sender: "bot", text: reply }]);
     setChatInput("");
   };
+
+  const qLower = pathSearch.trim().toLowerCase();
+  const filteredPathways = pathways.filter((p) => {
+    const catOk = catFilter === "all" || p.cat === catFilter;
+    const qualOk = qualFilter === "all" || EDU_ORDER[qualFilter] >= EDU_ORDER[p.minEducation];
+    const searchOk =
+      !qLower ||
+      p.title.toLowerCase().includes(qLower) ||
+      p.target.toLowerCase().includes(qLower) ||
+      p.requiredSkills.some((s) => s.toLowerCase().includes(qLower));
+    return catOk && qualOk && searchOk;
+  });
 
   const completedSteps = activePath.roadmapTemplate.filter((_, idx) => roadmapDone[`${activePath.id}-${idx}`]).length;
   const roadmapPct = Math.round((completedSteps / Math.max(1, activePath.roadmapTemplate.length)) * 100);
@@ -390,7 +255,7 @@ export default function Home() {
           </div>
 
           {role === "candidate" && (
-            <nav className="flex items-center gap-1.5 flex-wrap pb-2.5 pt-1 text-xs sm:text-sm font-medium">
+            <nav className="flex flex-wrap items-center gap-1.5 pb-2.5 pt-1 text-xs sm:text-sm font-medium">
               {[
                 ["pathways", "Pathways"],
                 ["probability", "Readiness & Chances"],
@@ -426,41 +291,55 @@ export default function Home() {
 
         {role === "candidate" && activeTab === "pathways" && (
           <section className="space-y-5">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div>
                 <h1 className="text-2xl font-extrabold text-slate-900">Select Your Destination Pathway</h1>
-                <p className="text-sm text-slate-600 mt-1">Extensible career taxonomy built for India&apos;s youth, graduates, freshers, and global career builders.</p>
+                <p className="text-sm text-slate-600 mt-1">Select your qualification below to see every eligible career path across India &amp; the world.</p>
               </div>
-              <div className="flex gap-2"><input value={pathSearch} onChange={(e) => setPathSearch(e.target.value)} type="text" placeholder="Search role, exam, or skill..." className="w-full sm:w-64 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" /><button type="button" onClick={() => { const t = pathSearch.trim(); if (!t) { notify("Type a career name in the search box first, then click + Add Custom Path."); return; } const newP: Pathway = { id: "custom-" + Date.now(), cat: catFilter === "all" ? "A" : catFilter, title: t, target: "Custom User Pathway", avgTimeMonths: 6, minEducation: "10th_12th", requiredSkills: ["Core Fundamentals", "Practical Projects", "Interview / Exam Prep"], obstacles: "Custom pathway—validate local eligibility and official requirements.", roadmapTemplate: ["Research Eligibility & Syllabus", "Learn Core Fundamentals", "Build Practical Proof-of-Work", "Mock Practice & Portfolio", "Apply to Verified Openings"] }; setPathways([newP, ...pathways]); setSelectedGoalId(newP.id); setPathSearch(""); notify("Added custom pathway: " + t); }} className="px-3 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl whitespace-nowrap">+ Add Custom Path</button></div>
+              <div className="flex flex-wrap gap-2">
+                <select value={qualFilter} onChange={(e) => { const v = e.target.value as "all" | EduLevel; setQualFilter(v); if (v !== "all") setEducation(v); }} className="px-3 py-2 text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl">
+                  <option value="all">All Qualifications ({pathways.length} Paths)</option>
+                  <option value="10th">My Qualification: 10th Pass</option>
+                  <option value="12th">My Qualification: 12th Pass</option>
+                  <option value="iti_diploma">My Qualification: ITI / Diploma</option>
+                  <option value="bachelors">My Qualification: Bachelor&apos;s Degree</option>
+                  <option value="masters">My Qualification: Master&apos;s / PG</option>
+                </select>
+                <input value={pathSearch} onChange={(e) => setPathSearch(e.target.value)} type="text" placeholder="Search role, exam, or skill..." className="w-full sm:w-56 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
+                <button type="button" onClick={() => { const t = pathSearch.trim(); if (!t) { notify("Type a career name in the search box first, then click + Add Custom Path."); return; } const newP: Pathway = { id: "custom-" + Date.now(), cat: catFilter === "all" ? "A" : catFilter, title: t, target: "Custom User Pathway", avgTimeMonths: 6, minEducation: qualFilter === "all" ? "10th" : qualFilter, requiredSkills: ["Core Fundamentals", "Practical Projects", "Interview / Exam Prep"], obstacles: "Custom pathway—validate local eligibility.", roadmapTemplate: ["Research Eligibility", "Learn Core Fundamentals", "Build Practical Proof", "Mock Practice", "Apply to Verified Openings"] }; setPathways([newP, ...pathways]); setSelectedGoalId(newP.id); setPathSearch(""); notify("Added custom pathway: " + t); }} className="px-3 py-2 text-xs font-semibold bg-slate-900 text-white rounded-xl whitespace-nowrap">+ Add Custom Path</button>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {CATEGORIES.map((c) => (
-                <button key={c.id} type="button" onClick={() => setCatFilter(c.id)} className={`px-3 py-1.5 rounded-full text-xs font-semibold ${catFilter === c.id ? "bg-indigo-600 text-white" : "bg-white border border-slate-300 text-slate-700"}`}>{c.label}</button>
-              ))}
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {pathways
-                .filter((p) => (catFilter === "all" || p.cat === catFilter) && (!pathSearch || (p.title.toLowerCase().includes(pathSearch.toLowerCase()) || p.target.toLowerCase().includes(pathSearch.toLowerCase()) || p.requiredSkills.some((s) => s.toLowerCase().includes(pathSearch.toLowerCase())))))
-                .map((p) => (
-                  <div key={p.id} className={`bg-white border rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4 ${p.id === selectedGoalId ? "border-indigo-600 ring-2 ring-indigo-100" : "border-slate-200"}`}>
-                    <div>
-                      <div className="flex justify-between text-xs mb-2">
-                        <span className="px-2 py-0.5 rounded-md font-bold bg-slate-100 text-slate-700">Category {p.cat}</span>
-                        <span className="text-slate-500">~{p.avgTimeMonths} mos typical</span>
-                      </div>
-                      <h3 className="text-base font-bold">{p.title}</h3>
-                      <p className="text-xs text-slate-600 mt-1">{p.target}</p>
-                      <div className="flex flex-wrap gap-1 mt-3">
-                        {p.requiredSkills.slice(0, 4).map((s) => (
-                          <span key={s} className="px-2 py-0.5 rounded-full text-[11px] bg-indigo-50 text-indigo-700 font-medium">{s}</span>
-                        ))}
-                      </div>
-                    </div>
-                    <button type="button" onClick={() => { setSelectedGoalId(p.id); setActiveTab("probability"); notify("Goal updated!"); }} className={`w-full py-2 rounded-xl text-xs font-semibold text-white ${p.id === selectedGoalId ? "bg-indigo-600" : "bg-slate-900 hover:bg-slate-800"}`}>
-                      {p.id === selectedGoalId ? "Selected Goal · View Readiness" : "Choose This Path"}
-                    </button>
-                  </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-2">
+                {CATEGORIES.map((c) => (
+                  <button key={c.id} type="button" onClick={() => setCatFilter(c.id)} className={`px-3 py-1.5 rounded-full text-xs font-semibold ${catFilter === c.id ? "bg-indigo-600 text-white" : "bg-white border border-slate-300 text-slate-700"}`}>{c.label}</button>
                 ))}
+              </div>
+              <span className="text-xs font-semibold text-slate-600">Showing {filteredPathways.length} eligible pathways</span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredPathways.map((p) => (
+                <div key={p.id} className={`bg-white border rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4 ${p.id === selectedGoalId ? "border-indigo-600 ring-2 ring-indigo-100" : "border-slate-200"}`}>
+                  <div>
+                    <div className="flex justify-between text-xs mb-2">
+                      <span className="px-2 py-0.5 rounded-md font-bold bg-slate-100 text-slate-700">Category {p.cat}</span>
+                      <span className="px-2 py-0.5 rounded-md font-semibold bg-emerald-50 text-emerald-700">Min: {EDU_LABELS[p.minEducation]}</span>
+                    </div>
+                    <h3 className="text-base font-bold">{p.title}</h3>
+                    <p className="text-xs text-slate-600 mt-1">{p.target} · ~{p.avgTimeMonths} mos</p>
+                    <div className="flex flex-wrap gap-1 mt-3">
+                      {p.requiredSkills.slice(0, 4).map((s) => (
+                        <span key={s} className="px-2 py-0.5 rounded-full text-[11px] bg-indigo-50 text-indigo-700 font-medium">{s}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <button type="button" onClick={() => { setSelectedGoalId(p.id); setActiveTab("probability"); notify("Goal updated!"); }} className={`w-full py-2 rounded-xl text-xs font-semibold text-white ${p.id === selectedGoalId ? "bg-indigo-600" : "bg-slate-900 hover:bg-slate-800"}`}>
+                    {p.id === selectedGoalId ? "Selected Goal · View Readiness" : "Choose This Path"}
+                  </button>
+                </div>
+              ))}
             </div>
           </section>
         )}
@@ -484,8 +363,8 @@ export default function Home() {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Education</label>
-                  <select value={education} onChange={(e) => setEducation(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
-                    <option value="10th_12th">10th / 12th Pass</option><option value="iti_diploma">ITI / Diploma</option><option value="bachelors">Bachelor&apos;s</option><option value="masters">Master&apos;s</option>
+                  <select value={education} onChange={(e) => setEducation(e.target.value as EduLevel)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                    <option value="10th">10th Pass</option><option value="12th">12th Pass</option><option value="iti_diploma">ITI / Diploma</option><option value="bachelors">Bachelor&apos;s</option><option value="masters">Master&apos;s</option>
                   </select>
                 </div>
                 <div>
@@ -531,7 +410,6 @@ export default function Home() {
                   <p className="text-xs text-slate-300 mt-1.5">Readiness Score is not an arbitrary AI probability. Calibrated probabilities require verified historical cohort outcomes.</p>
                 </div>
               </div>
-
               <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
                 <h3 className="text-sm font-bold">Readiness Dimension Breakdown</h3>
                 {[
@@ -547,7 +425,6 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-
               <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900">
                 <strong>Potential Obstacles &amp; Disclaimer:</strong> {activePath.obstacles} WORKBRIDGE never guarantees employment or exam selection.
               </div>
@@ -630,7 +507,7 @@ export default function Home() {
                     <h3 className="font-bold text-sm mt-2">{e.title}</h3>
                     <p className="text-xs text-slate-600 mt-1">{e.desc}</p>
                   </div>
-                  <button type="button" onClick={() => { setProjects((p) => p + 1); if (!userSkills.includes(e.skill)) setUserSkills([...userSkills, e.skill]); setPassportItems([{ title: e.title, type: e.paid ? "Paid Project" : "Learning Challenge", date: "2026-12-05" }, ...passportItems]); notify("Added to Career Passport!"); }} className="w-full py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl">
+                  <button type="button" onClick={() => { setProjects((p) => p + 1); if (!userSkills.includes(e.skill)) setUserSkills([...userSkills, e.skill]); setPassportItems([{ title: e.title, type: e.paid ? "Paid Project" : "Learning Challenge", date: "2026-12-06" }, ...passportItems]); notify("Added to Career Passport!"); }} className="w-full py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl">
                     Submit Work &amp; Add to Passport
                   </button>
                 </div>
@@ -643,8 +520,8 @@ export default function Home() {
           <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <h2 className="text-xl font-extrabold">Aarav Kumar — Career Passport</h2>
-                <p className="text-sm text-slate-600">Target: {activePath.title} · {location} · Readiness: {readinessTotal}/100</p>
+                <h2 className="text-xl font-extrabold">WORKBRIDGE Career Passport</h2>
+                <p className="text-sm text-slate-600">Target: {activePath.title} · Qualification: {EDU_LABELS[education]} · Readiness: {readinessTotal}/100</p>
               </div>
               <button type="button" onClick={() => notify("Shareable Career Passport link copied!")} className="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl">Share Passport</button>
             </div>
@@ -698,15 +575,15 @@ export default function Home() {
               <input value={jobLoc} onChange={(e) => setJobLoc(e.target.value)} placeholder="Location" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
               <input value={jobSalary} onChange={(e) => setJobSalary(e.target.value)} placeholder="Salary (e.g. ₹4.5 - 6 LPA)" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
               <input value={jobSkills} onChange={(e) => setJobSkills(e.target.value)} placeholder="Required Skills (comma-separated)" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              <button type="button" onClick={() => { if (!jobTitle) return; const skillsArr = jobSkills.split(",").map((s) => s.trim()).filter(Boolean); fetch(`${API_BASE}/api/opportunities`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ org_name: empOrgName, title: jobTitle, opportunity_type: "Fresher / Entry-Level", eligibility: "Per Employer", required_skills: skillsArr, location: jobLoc, salary_disclosed: jobSalary || "Not disclosed" }) }).catch(() => {}); setOpportunities([{ id: "opp-" + Date.now(), org: empOrgName, title: jobTitle, type: "Fresher / Entry-Level", eligibility: "Per Employer", skills: skillsArr, experience: "0–1 Years", location: jobLoc, salary: jobSalary || "Not disclosed", deadline: "2026-12-31", link: "https://www.ncs.gov.in/", source: "WORKBRIDGE Employer Portal", verifiedDate: "Live DB", verified: true }, ...opportunities]); setJobTitle(""); notify("Vacancy published to Opportunities!"); }} className="w-full py-2.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl">
+              <button type="button" onClick={() => { if (!jobTitle) return; const skillsArr = jobSkills.split(",").map((s) => s.trim()).filter(Boolean); fetch(`${API_BASE}/api/opportunities`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ org_name: empOrgName, title: jobTitle, opportunity_type: "Fresher / Entry-Level", eligibility: "Per Employer", required_skills: skillsArr, location: jobLoc, salary_disclosed: jobSalary || "Not disclosed" }) }).catch(() => {}); setOpportunities([{ id: "opp-" + Date.now(), org: empOrgName, title: jobTitle, type: "Fresher / Entry-Level", eligibility: "Per Employer", skills: skillsArr, experience: "0–1 Years", location: jobLoc, salary: jobSalary || "Not disclosed", deadline: "2026-12-31", link: "https://www.ncs.gov.in/", source: "WORKBRIDGE Employer Portal", verifiedDate: "Live DB", verified: true }, ...opportunities]); setJobTitle(""); notify("Vacancy saved to Neon DB & Marketplace!"); }} className="w-full py-2.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl">
                 Publish to Marketplace
               </button>
             </div>
             <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
               <h2 className="text-base font-bold">Candidate Career Passports</h2>
               <div className="p-4 rounded-xl border border-slate-200">
-                <div className="flex justify-between"><strong className="text-sm">Aarav Kumar</strong><span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Readiness {readinessTotal}/100</span></div>
-                <p className="text-xs text-slate-600 mt-1">{activePath.title} · {location} · {projects} Projects</p>
+                <div className="flex justify-between"><strong className="text-sm">Candidate Profile</strong><span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Readiness {readinessTotal}/100</span></div>
+                <p className="text-xs text-slate-600 mt-1">{activePath.title} · {EDU_LABELS[education]} · {projects} Projects</p>
               </div>
             </div>
           </section>
@@ -717,6 +594,3 @@ export default function Home() {
     </div>
   );
 }
-
-
-
